@@ -1041,7 +1041,7 @@
     if (document.querySelector('.fsbar')) return
     var bar = el('div', 'fsbar'); bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Free shipping')
     bar.appendChild(el('b', '', 'Free shipping voucher'))
-    var a = el('a', '', 'Details'); a.href = '/policies/#free-shipping'; a.setAttribute('data-track', 'announce-free-shipping'); bar.appendChild(a)
+    var a = el('a', '', 'Details'); a.href = '/policies/#free-shipping'; a.setAttribute('aria-label', 'Free shipping details'); a.setAttribute('data-track', 'announce-free-shipping'); bar.appendChild(a)
     var x = el('button', 'lcoann-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close the free shipping bar')
     x.addEventListener('click', function () { bar.hidden = true; try { localStorage.setItem(FS_KEY, '1') } catch (e) { /* ignore */ } })
     bar.appendChild(x)

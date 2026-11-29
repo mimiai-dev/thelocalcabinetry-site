@@ -65,7 +65,8 @@ for (const f of served.filter((f) => !/\.(webp|jpg)$/.test(f))) {
 for (const gone of ["carbon/factors-2026-11-06.json", "carbon/factors-2026-10-31.json", "carbon/zip3.json", "carbon/sources", "scripts/carbon"]) assert.ok(!existsSync(new URL(gone, root)), `#166 ${gone} belongs in the private ops repo`);
 
 for (const bad of ["fonts.googleapis", "fonts.gstatic", "Method &amp; sources"]) assert.ok(!html.includes(bad), `#166 page has ${bad}`);
-assert.ok(html.includes("<!--fonts:start-->") && html.includes("/_astro/about.bfd6fce0.css") && html.includes('class="hero"'), "#168 the page uses the site's own fonts, stylesheet and hero");
+const sharedCss = read("about/index.html").match(/\/_astro\/about\.[0-9a-f]{8}\.css/)[0];
+assert.ok(html.includes("<!--fonts:start-->") && html.includes(sharedCss) && html.includes('class="hero"'), "#168 the page uses the site's own fonts, stylesheet and hero");
 for (const w of [/fraunces-latin-var\.woff2/g]) for (const m of html.matchAll(w)) assert.ok(existsSync(new URL("fonts/" + m[0], root)), m[0]);
 assert.ok(/href="\/design"[^>]*>Add your kitchen/.test(html), "#168 Add your kitchen call to action");
 assert.ok(html.includes("Starts at our Houston warehouse (77020)."));
