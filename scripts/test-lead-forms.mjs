@@ -3,7 +3,7 @@
 // Headless Chrome (CDP) against the repo root served on a free local port. chat.js draws both:
 //   A. the Black Friday popup: 3-5 s (random) after load; x / Escape / outside click close it for the page; from the 2nd display a
 //      "Don't show again today" button hides it until the end of the visitor's local day (it shows again the next day; owner 2026-11-18); a sent form
-//      hides it for the campaign; both keys carry the campaign id; an old "never" no longer hides it; storage blocked = it shows; never after
+//      hides it for that local day too, and an old stored 'sent' no longer hides it (#5268); its text meets WCAG AA from the first frame; both keys carry the campaign id; an old "never" no longer hides it; storage blocked = it shows; never after
 //      Nov 30 2026 end of day US Central (2026-12-01T06:00Z); never on /contact; never over the open chat panel; dialog, labels, focus trap, Esc.
 //   B. the contact band right before the site footer (every page but /contact): fields, consent, product_id = the project.
 // /api/inquiry is stubbed IN THE PAGE (window.fetch): nothing is ever sent to a server. The clock and Math.random are stubbed per case.
@@ -40,12 +40,13 @@ function serve() {
 }
 
 // the page-side stubs: clock (an absolute instant that keeps flowing), Math.random, blocked storage, the /api/inquiry answer, and the time the popup appeared
-function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, reply = { status: 200, body: { ok: true } } } = {}) {
+function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, reply = { status: 200, body: { ok: true } } } = {}) {
   return `(() => {
     ${now ? `const R = Date, off = R.parse(${JSON.stringify(now)}) - R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off) } static now() { return R.now() + off } } window.Date = D;` : ''}
     ${rnd != null ? `Math.random = () => ${rnd};` : ''}
     ${blocked ? `Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked') } });` : welcome ? '' : `try { localStorage.setItem('lco_welcome_v1', '1') } catch (e) {}`}
-    ${popOff ? `try { localStorage.setItem('lco_bfpop26_off', 'sent') } catch (e) {}` : ''}
+    ${popOff ? `try { const t = new Date(), p = (n) => (n < 10 ? '0' : '') + n; localStorage.setItem('lco_bfpop26_off', t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate())) } catch (e) {}` : ''}
+    ${legacySent ? `try { localStorage.setItem('lco_bfpop26_off', 'sent') } catch (e) {}` : ''}
     ${legacyNever ? `try { localStorage.setItem('lco_bfpop26_off', 'never'); localStorage.setItem('lco_bfpop26_n', '3') } catch (e) {}` : ''}
     window.__posts = []
     // the form funnel hook t.js would define on the real site (t.js is silent on 127.0.0.1): what chat.js reports, [kind, display, how, field]
@@ -98,6 +99,23 @@ async function main() {
     await viewport(1280, 900, false)
     const NOV = '2026-11-20T15:00:00Z'
     const delay = `Math.round(window.__bfAt - performance.getEntriesByType('navigation')[0].domInteractive)`
+    const localDay = `(() => { const d = new Date(), p = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) })()`
+    const contrast = (sels) => ev(`(() => {
+      const rgb = (c) => { const m = c.match(/[\\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 } }
+      const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
+      const mix = (top, under, a) => ({ r: top.r * a + under.r * (1 - a), g: top.g * a + under.g * (1 - a), b: top.b * a + under.b * (1 - a), a: 1 })
+      const bgOf = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.a >= 0.99) return c } return { r: 255, g: 255, b: 255, a: 1 } }
+      const out = {}
+      for (const s of ${JSON.stringify(sels)}) {
+        const e = document.querySelector(s); if (!e) { out[s] = null; continue }
+        let op = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) op *= Number(getComputedStyle(n).opacity)
+        const bg = bgOf(e), fg0 = rgb(getComputedStyle(e).color), fg = mix(fg0, bg, fg0.a * op)
+        const st = getComputedStyle(e), big = parseFloat(st.fontSize) >= 24 || (parseFloat(st.fontSize) >= 18.66 && Number(st.fontWeight) >= 700)
+        const L1 = lum(fg), L2 = lum(bg), r = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)
+        out[s] = { ratio: Math.round(r * 100) / 100, need: big ? 3 : 4.5 }
+      }
+      return out })()`)
+    const allAA = (m) => !!m && Object.values(m).every((x) => x && x.ratio >= x.need)
 
     // 1. the delay: 3 s with random 0, 5 s with random ~1, between with a real random
     await load(PAGE, { now: NOV, rnd: 0 }); await sleep(2200)
@@ -122,6 +140,13 @@ async function main() {
     log(!!first && first.role === 'dialog' && first.modal === 'true' && first.label === '10% off your cabinets' && /Last chance · Black Friday ends Nov 30/.test(first.text) && first.labelled && first.fields.join() === 'name*,email*,phone' && first.priv === '/black-friday/' && !first.terms && first.focus,
       'first display: role=dialog, labelled fields Name / Email / Phone (optional), the last-chance line ending Nov 30 (#181), one terms & privacy link, focus inside', `(${JSON.stringify(first)})`)
     log(first && !first.never && String(first.n).endsWith(':1'), 'first display: no "Don\'t show this again" button, counted 1')
+    const POPTEXT = ['.lcobf-eye', '.lcobf-top h2', '.lcobf .lcof-l', '.lcobf .lcof-opt', '.lcobf .lcof-go', '.lcobf-priv']
+    await ev(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 }); true`)
+    const c0 = await contrast(POPTEXT)
+    log(allAA(c0), 'popup text meets WCAG AA from the first frame of its entrance (#5268, Lighthouse)', `(${JSON.stringify(c0)})`)
+    await ev(`document.getAnimations().forEach((a) => a.finish()); true`)
+    const c1 = await contrast(POPTEXT)
+    log(allAA(c1), 'popup text meets WCAG AA at rest: eyebrow, title, labels, "(optional)", Send, privacy line', `(${JSON.stringify(c1)})`)
     await ev(`document.querySelector('.lcobf-x').click(); true`)
     log(!(await popOn()), 'x closes it')
     log((await ev(`JSON.stringify(window.__tlc)`)) === JSON.stringify([['popup_shown', 1, null, null], ['popup_closed', null, 'x', null]]), 'funnel: shown (display 1), closed by the x', `(${await ev(`JSON.stringify(window.__tlc)`)})`)
@@ -180,13 +205,15 @@ async function main() {
     const pid = post && post.entries ? (post.entries.find((e) => e[0] === 'product_id') || [])[1] : null
     log(!!post && post.method === 'POST' && post.url === '/api/inquiry' && keys.sort().join() === 'email,name,product_id' && pid === 'Black Friday sale' && !/member/i.test(pid),
       'sent as FormData to /api/inquiry: name, email, product_id "Black Friday sale" (no empty phone, no company / business_type, never "member")', `(${JSON.stringify(post)})`)
-    log(/Thank you/.test(await ev(`document.querySelector('.lcobf .lcof-ok')?.textContent || ''`)) && (await ev(`localStorage.getItem('${OFF}')`)) === 'sent', 'sent: thank-you in the popup, kept off')
+    log(/Thank you/.test(await ev(`document.querySelector('.lcobf .lcof-ok')?.textContent || ''`)) && (await ev(`localStorage.getItem('${OFF}')`)) === (await ev(localDay)), 'sent: thank-you in the popup, kept off for the visitor\'s local day (#5268)')
     await ev(`document.querySelector('.lcobf .lcof-ok + button').click(); true`)
     log(!(await popOn()) && (await ev(`JSON.stringify(window.__tlc.at(-1))`)) === JSON.stringify(['popup_closed', null, 'done', null]), 'funnel: the Close after sending is told as "done"')
     await load(PAGE, { now: NOV, rnd: 0 }, true); await sleep(5600)
-    log(!(await popOn()), 'after sending: never shows again')
-    await load(PAGE, { now: '2026-11-22T15:00:00Z', rnd: 0 }, true); await sleep(5600)
-    log(!(await popOn()), 'after sending: not the next days either (a sent form holds for the campaign)')
+    log(!(await popOn()), 'after sending: not again the same day')
+    await load(PAGE, { now: '2026-11-21T15:00:00Z', rnd: 0 }, true); await sleep(3600)
+    log(await popOn(), 'after sending: it shows again the next day (every hide lasts one day at most, #5268)')
+    await load(PAGE, { now: NOV, rnd: 0, legacySent: true }); await sleep(3600)
+    log(await popOn(), 'an old stored "sent" (before #5268) holds no day: it shows')
     await load(PAGE, { now: NOV, rnd: 0 }); await sleep(3600)
     await fill('.lcobf form', { name: 'Test Buyer', email: 'buyer@example.com', phone: '(12) 34 ext 5' })
     await ev(`document.querySelector('.lcobf .lcof-go').click(); true`); await sleep(500)
@@ -242,9 +269,11 @@ async function main() {
     const bk = bp && bp.entries ? bp.entries.map((e) => e[0]).filter((k) => k !== 'src') : []
     const bpid = bp && bp.entries ? (bp.entries.find((e) => e[0] === 'product_id') || [])[1] : null
     log(!!bp && bk.sort().join() === 'email,message,name,product_id' && bpid === 'Kitchen', 'band: sends name, email, message, product_id "Kitchen" (no project / agree / company / business_type)', `(${JSON.stringify(bp)})`)
-    log(/Thank you/.test(await ev(`document.querySelector('.lcoband .lcof-ok')?.textContent || ''`)) && !(await ev(`!!document.querySelector('.lcoband form')`)) && (await ev(`localStorage.getItem('${OFF}')`)) === 'sent', 'band: thank-you inline; the sale popup stays away after it')
+    log(/Thank you/.test(await ev(`document.querySelector('.lcoband .lcof-ok')?.textContent || ''`)) && !(await ev(`!!document.querySelector('.lcoband form')`)) && (await ev(`localStorage.getItem('${OFF}')`)) === (await ev(localDay)), 'band: thank-you inline; the sale popup stays away after it')
     await load('/', { now: NOV, rnd: 0 }); await sleep(800)
     log(await ev(`!!document.querySelector('.lcoband') && document.querySelector('.lcoband').nextElementSibling.tagName === 'FOOTER'`), 'home page: the band sits before the footer too')
+    const cb = await contrast(['.lcoband .lcof-l', '.lcoband .lcof-opt', '.lcoband .lcof-go', '.lcoband-sub'])
+    log(allAA(cb), 'band text meets WCAG AA, "(optional)" on the band\'s panel colour too (#5268)', `(${JSON.stringify(cb)})`)
 
     // 10. phones: 320 px, nothing wider than the screen; the popup fits (scrolls inside when it must)
     for (const [w, h] of [[320, 568], [375, 667]]) {

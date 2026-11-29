@@ -363,7 +363,7 @@
     '@media (max-width:719px){.lcobf-pic {display:none}.lcobf-card {width:440px}}',
     // slow, soft entrance (owner 2026-11-17: "have a slow display animation"); none for people who ask for less motion
     '.lcobf {animation:lcobf-fade .7s ease both}.lcobf-card {animation:lcobf-rise .9s cubic-bezier(.2,.7,.2,1) .1s both}',
-    '@keyframes lcobf-fade{from{opacity:0}to{opacity:1}}@keyframes lcobf-rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}',
+    '@keyframes lcobf-fade{from{background-color:rgba(8,20,34,0)}to{background-color:rgba(8,20,34,.55)}}@keyframes lcobf-rise{from{transform:translateY(24px) scale(.97)}to{transform:none}}',
     '@media (prefers-reduced-motion:reduce){.lcobf,.lcobf-card {animation:none}}',
     '.lcobf-eye {margin:0 0 6px;color:#ff6b6b;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}',
     '.lcobf-top h2{margin:0;font:500 30px/1.1 var(--serif,"Fraunces",Georgia,"Times New Roman",serif);color:#fff}',
@@ -394,7 +394,7 @@
     '@media (max-width:560px){.lcoband-row {grid-template-columns:1fr}.lcoband {padding:44px 16px 52px}}',
     '.lcoband label.lcof-c {display:flex;align-items:flex-start;gap:10px;margin:2px 0 16px;font-size:14px;font-weight:400;color:var(--soft,#51606f);line-height:1.45}',
     '.lcoband label.lcof-c input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0;accent-color:var(--navy,#0e2740)}',
-    '.lcof-opt {font-weight:400;color:var(--muted,#97a1ad)}',
+    '.lcof-opt {font-weight:400;color:var(--soft,#51606f)}',
     // short screens (phones): a tighter card so Send and "Don't show this again" stay in view without scrolling it
     '@media (max-height:760px){.lcobf {padding:10px}.lcobf-card {max-height:calc(100dvh - 20px)}.lcobf-top {padding:16px 52px 12px 18px}.lcobf-eye {margin-bottom:2px;font-size:12px}.lcobf-top h2{font-size:24px}',
     '.lcobf-body {padding:12px 18px 12px}.lcobf-body>p{margin-bottom:8px;font-size:15px;line-height:1.4}.lcobf label{margin-bottom:8px}.lcobf input{min-height:44px;padding:8px 12px}',
@@ -1121,21 +1121,21 @@
   // Every page that loads this file except /contact, 3-5 s (random) after load. The x, Escape or a click outside close it for this page only. Displays are counted in
   // localStorage; a display within 10 minutes of the last one (owner 2026-11-19) gets a "Don’t show again today" button that hides it until the end of the visitor's local day (owner 2026-11-18: "the don't show
   // this again button should work for a day ... so the next day if the user visits they will still see it, because we sometimes have other sales besides Black
-  // Friday"); it shows again the next day. A sent form hides it for this campaign (so does the contact band below).
+  // Friday"); it shows again the next day. A sent form hides it until the end of that local day too (so does the contact band below; #5268: every hide lasts one day at most).
   // Both keys carry the campaign id (POP_ID): a new sale gets a new id, so an opt-out or a sent form from an old sale never hides it.
   // Storage blocked = it shows (as a first display, without the button it could not keep): it never hides by error. Never over the open chat panel or the welcome card.
   // Never after the end of BF.until (Nov 30) in US Central (CST, UTC-6 after Nov 1): one instant for every visitor, unlike the bar's local calendar day.
   // The words are the bar's facts (Nov 11–30, 10% off your cabinets); the terms (freight and tax excluded, one discount at a time) stay on /black-friday/, linked.
   var BF_POP_END = BF_END
   var POP_ID = 'bfpop26'   // the campaign id: a new sale's popup = a new id = new keys (displays counted afresh, no old opt-out applies)
-  var BFP_N = 'lco_' + POP_ID + '_n', BFP_OFF = 'lco_' + POP_ID + '_off'   // displays so far | the local day of "Don't show again today" (YYYY-MM-DD) or 'sent'
+  var BFP_N = 'lco_' + POP_ID + '_n', BFP_OFF = 'lco_' + POP_ID + '_off'   // displays so far | the local day of "Don't show again today" or of a sent form (YYYY-MM-DD)
   // owner 2026-11-19: the button shows only when the popup comes back within 10 minutes of the last display (a visitor who keeps seeing it gets the way out); a later or first display has just the X
   var BFP_T = 'lco_' + POP_ID + '_t', BFP_AGAIN_MS = 10 * 60 * 1000   // the last display's time (ms since epoch)
   // the visitor's local calendar day; the opt-out holds while it is the same day. ('never', stored by the old button before 2026-11-18, holds no day: it shows again)
   function localDay() { var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n }; return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) }
   var bfp = null, bfpFrom = null, bfpShownHere = false   // shown on this page: the welcome card waits for the next one (two modals in a row is too much)
   function bfpOff(v) { try { localStorage.setItem(BFP_OFF, v) } catch (e) { /* memory only */ } }
-  function bfpGone() { try { var v = localStorage.getItem(BFP_OFF); return v === 'sent' || v === localDay() } catch (e) { return false } }
+  function bfpGone() { try { var v = localStorage.getItem(BFP_OFF); return v === localDay() } catch (e) { return false } }
   function bfPopArm() {
     if (Date.now() > BF_POP_END || isContactPage() || bfpGone()) return
     setTimeout(bfPopShow, 3000 + Math.floor(Math.random() * 2001))
@@ -1188,7 +1188,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault()
       lcoPost(form, msg, go, 'Black Friday sale', function () {
-        bfpOff('sent')
+        bfpOff(localDay())
         body.textContent = ''
         var done = el('p', 'lcof-ok', 'Thank you! We will reply by email, usually within one business day.'); done.setAttribute('role', 'status'); body.appendChild(done)
         var c = el('button', 'lcof-go', 'Close'); c.type = 'button'; c.style.marginTop = '14px'; c.addEventListener('click', function () { tlcForm('popup_closed', { h: 'done' }); bfPopClose() }); body.appendChild(c)
@@ -1247,7 +1247,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault()
       lcoPost(form, msg, go, sel.value, function () {
-        bfpOff('sent'); bfPopClose()   // they gave us their details: the sale popup has nothing more to ask
+        bfpOff(localDay()); bfPopClose()   // they gave us their details: the sale popup has nothing more to ask today
         var done = el('p', 'lcof-ok', 'Thank you! We will reply by email, usually within one business day.'); done.setAttribute('role', 'status'); done.tabIndex = -1
         done.style.minHeight = form.offsetHeight + 'px'; done.style.display = 'flex'; done.style.alignItems = 'center'; done.style.justifyContent = 'center'; done.style.textAlign = 'center'   // the page below does not jump up
         form.parentNode.replaceChild(done, form)
