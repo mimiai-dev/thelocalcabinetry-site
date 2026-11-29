@@ -72,9 +72,22 @@ assert.ok(html.includes("Starts at our Houston warehouse (77020)."));
 const text = html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, " ");
 assert.ok(!/carbon[- ]neutral|eco-?friendly|sustainab|offset|net[- ]zero|climate[- ]positive|planet[- ]friendly|trees? planted/i.test(text), "#166 no claim the numbers do not back");
 
+const OWNER_1129 = "owner 2026-11-29";
+const policies = read("policies/index.html");
+const method = policies.slice(policies.indexOf('id="carbon-method"'), policies.indexOf('<h2', policies.indexOf('id="carbon-method"') + 1));
+assert.ok(method.length > 0, `${OWNER_1129}: the method lives on /policies/#carbon-method`);
+for (const w of [/Delivery only/, /packaging, assembly, disposal or your own trips/, /rounded down/, /least we can stand behind/, /without a size are estimated as a small kitchen/, /lower 48 states/]) assert.match(method, w, `${OWNER_1129}: the policies method section says ${w}`);
+assert.ok(/href="\/carbon\/"/.test(method), `${OWNER_1129}: the method section links back to the carbon page`);
+assert.ok(!/What these numbers include|class="cb-counts"/.test(html), `${OWNER_1129}: the method section is off the carbon page (it is on /policies/)`);
+assert.match(html, /<p class="cb-how"><a href="\/policies\/#carbon-method">How we count<\/a><\/p>/, `${OWNER_1129}: one small "How we count" link under the numbers`);
+assert.match(html, /<p class="cb-asof">Estimates, updated <span data-t="asof">/, `${OWNER_1129}: the date stays generated, in the fine print`);
+assert.match(html, /<li class="cb-lead"><span class="cb-n"><span><span data-t="sets">/, `${OWNER_1129}: orders shipped is the headline number`);
+assert.ok(!/class="crumbs"/.test(html), `${OWNER_1129}: no visible breadcrumb on the carbon page (the logo goes home)`);
+for (const m of html.matchAll(/srcset="(\/carbon\/img\/[^"]+)"/g)) assert.match(m[1], /2400w/, `${OWNER_1129}: sharp forest bands carry a 2400 px variant`);
+
 const notices = read("THIRD-PARTY-NOTICES.md");
 for (const f of served.filter((f) => f.startsWith("carbon/img/"))) {
-  const base = f.replace(/-(800|1600)\.webp$|\.jpg$/, "").replace("carbon/img/", "");
+  const base = f.replace(/-(800|1600|2400)\.webp$|\.jpg$/, "").replace("carbon/img/", "");
   assert.ok(notices.includes(`carbon/img/${base}`), `#166 ${f} recorded in THIRD-PARTY-NOTICES.md`);
 }
 for (const src of html.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
