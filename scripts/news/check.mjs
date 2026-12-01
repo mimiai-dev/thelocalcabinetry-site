@@ -71,5 +71,12 @@ for (const d of fs.existsSync(path.join(ROOT, 'news')) ? fs.readdirSync(path.joi
   if (!String(d).endsWith('.html')) continue
   if (/\|\s*:?-{3,}:?\s*\|/.test(fs.readFileSync(path.join(ROOT, 'news', d), 'utf8'))) errs.push(`news/${d}: raw markdown table (|---|) in the built page`)
 }
+const wiresNav = (f, seen = new Set()) => { if (seen.has(f) || !fs.existsSync(f)) return false; seen.add(f); const s = fs.readFileSync(f, 'utf8'); return s.includes('nav-toggle') || [...s.matchAll(/["']\.\/([^"']+\.js)["']/g)].some((m) => wiresNav(path.join(path.dirname(f), m[1]), seen)) }
+const htmlPages = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name.startsWith('.') || e.name === 'node_modules' ? [] : e.isDirectory() ? htmlPages(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []))
+for (const f of htmlPages(ROOT)) {
+  const s = fs.readFileSync(f, 'utf8'); if (!s.includes('class="nav-toggle"')) continue
+  const srcs = [...s.matchAll(/<script[^>]*\ssrc="\/([^"?#]+)[^"]*"/g)].map((m) => path.join(ROOT, m[1]))
+  if (!srcs.some((x) => wiresNav(x))) errs.push(`${path.relative(ROOT, f)}: has the menu button (.nav-toggle) but loads no script that opens it (#188)`)
+}
 if (errs.length) { console.error('news check FAILED:\n- ' + errs.join('\n- ')); process.exit(1) }
 console.log(`news check OK: ${files.length} post file(s)`)
