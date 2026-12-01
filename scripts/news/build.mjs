@@ -44,6 +44,9 @@ const keepHead = [
   /<meta http-equiv="Content-Security-Policy"[^>]*>/, /<link rel="icon"[^>]*>/g, /<link rel="apple-touch-icon"[^>]*>/, /<!--fonts:start-->.*?<!--fonts:end-->/s,
   /<link rel="stylesheet" href="\/_astro\/about\.[0-9a-f]{8}\.css">/, /<script src="\/t\.js" defer><\/script>/, /<script src="\/_astro\/hdr\.[0-9a-f]{8}\.js" defer><\/script>/, /<script src="\/chat\.js(\?v=[0-9a-f]+)?"[^>]*><\/script>/, /<!--btn-css-->.*?<!--\/btn-css-->/s,
 ].map((re) => { const m = headT.match(re); if (!m) throw new Error('template head piece missing: ' + re); return m[0] }).join('')
+const wiresNav = (rel, seen = new Set()) => { const f = path.join(ROOT, rel); if (seen.has(f) || !fs.existsSync(f)) return false; seen.add(f); const s = fs.readFileSync(f, 'utf8'); return s.includes('nav-toggle') || [...s.matchAll(/["']\.\/([^"']+\.js)["']/g)].some((m) => wiresNav(path.join(path.dirname(rel), m[1]), seen)) }
+const navScript = [...headT.matchAll(/<script type="module" src="\/(_astro\/hoisted\.[A-Za-z0-9_-]+\.js)"><\/script>/g)].find((m) => wiresNav(m[1]))
+if (!navScript) throw new Error('template head has no module script that wires the menu button (.nav-toggle)')
 const bodyStart = T.indexOf('<body>') + 6
 const hdr = T.slice(bodyStart, T.indexOf('<main>'))
 const footStart = T.indexOf('<footer'), footEnd = T.indexOf('</footer>') + 9
@@ -113,7 +116,7 @@ function page({ title, description, canonical, ogType = 'website', ogImage = SIT
     `<meta property="og:site_name" content="The Local Cabinetry"><meta property="og:type" content="${ogType}"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(ogImage)}">` +
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(fullTitle)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(ogImage)}">` +
     FEED_LINKS + extraHead + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonld })}</script>` +
-    keepHead + `<link rel="stylesheet" href="/${cssPath}"></head><body>` + hdr + `<main>${main}</main> ` + footer + tail + `</body></html>`
+    keepHead + navScript[0] + `<link rel="stylesheet" href="/${cssPath}"></head><body>` + hdr + `<main>${main}</main> ` + footer + tail + `</body></html>`
 }
 const crumbsLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it[0], item: abs(it[1]) })) })
 const crumbsHtml = (items) => `<nav class="nw-crumbs" aria-label="Breadcrumb">${items.map((it, i) => (i < items.length - 1 ? `<a href="${it[1]}">${esc(it[0])}</a>` : `<span aria-current="page">${esc(it[0])}</span>`)).join(' &rsaquo; ')}</nav>`
