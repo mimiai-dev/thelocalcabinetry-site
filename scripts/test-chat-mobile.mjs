@@ -43,8 +43,9 @@ function serve() {
 }
 
 // page-side stubs: the fake visualViewport, storage presets, the chat API and /api/inquiry (with delays the test sets on window.__api)
-function initSource({ visit = false, email = '', route = '', gate = 'off', needEmail = false, lines = 0, popup = false } = {}) {
+function initSource({ visit = false, email = '', route = '', gate = 'off', needEmail = false, lines = 0, popup = false, now = null } = {}) {
   return `(() => {
+    ${now ? `const R = Date, off = R.parse(${JSON.stringify(now)}) - R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off) } static now() { return R.now() + off } } window.Date = D;` : ''}
     let vh = null, vt = 0
     const vv = new EventTarget()
     Object.defineProperties(vv, { height: { get: () => vh == null ? innerHeight : vh }, width: { get: () => innerWidth }, offsetTop: { get: () => vt }, offsetLeft: { get: () => 0 }, pageTop: { get: () => scrollY + vt }, pageLeft: { get: () => 0 }, scale: { get: () => 1 } })
@@ -226,7 +227,7 @@ async function main() {
     log(ne.editing && !ne.cancel && !ne.card && !(await ev(typing)), 'need_email: the email line asks (no Cancel, no card in the thread), no field focused', `(${JSON.stringify(ne)})`)
 
     // E + F + G + H. the Black Friday popup on a phone
-    await load(PAGE, { popup: true, route: 'ai', gate: 'first' }); await sleep(3400)
+    await load(PAGE, { popup: true, route: 'ai', gate: 'first', now: '2026-11-20T15:00:00Z' }); await sleep(3400)
     log(await ev(`!!document.querySelector('.lcobf')`), 'popup shows')
     log((await ev(`document.body.style.position`)) === 'fixed', 'popup open on a phone: the page behind is locked')
     const pa = await emailOk('.lcobf input[name=email]', '.lcobf .lcof-go')
