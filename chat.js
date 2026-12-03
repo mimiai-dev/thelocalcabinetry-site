@@ -60,6 +60,7 @@
   var BF_KEY = 'lco_ann_bf26_v1'   // the Black Friday 2026 bar was closed (its own key, so closing it does not hide the membership bar when that returns)
   var FS_KEY = 'lco_ann_fs26_v1'   // the Free shipping bar was closed (its own key: closing it hides neither the Black Friday nor the membership bar)
   var ANN_KEY = 'lco_ann_v2'      // the top bar was closed (a new announcement = a new key: v2 = the free-month offer, 2026-10-25, so a visitor who closed v1 still sees it)
+  var MEMBER_GAP_DAYS = 15
   var KEY = 'lco_visit_v1'
   var MAX_TEXT = 1200, MAX_PHOTO = 5 * 1024 * 1024
 
@@ -1018,9 +1019,19 @@
   function annShow() {
     var bf = bfActive(), key = bf ? BF_KEY : ANN_KEY
     // the Black Friday bar shows on every new visit (owner 2026-11-14: "show more frequently"): closing it hides it for this visit only
-    // (sessionStorage); the membership bar stays closed for good (localStorage). ponytail: once per visit; a "every N days" cap would be the next step
+    // (sessionStorage); the membership bar shows on one day, then rests MEMBER_GAP_DAYS (owner 2026-12-02: "shouldn't always be displayed … like half a month"); closing it rests it from that day
     var store = function () { try { return bf ? sessionStorage : localStorage } catch (e) { return null } }()
-    try { if (!store || store.getItem(key)) return } catch (e) { return }
+    var today = localDay(), seen = null
+    try { if (!store) return; seen = store.getItem(key) } catch (e) { return }
+    if (bf) { if (seen) return }
+    else if (seen) {
+      var was = null; try { was = JSON.parse(seen) } catch (e) { was = null }
+      var day = was && typeof was === "object" && was.day ? was.day : today
+      if (!was || typeof was !== "object") { try { store.setItem(key, JSON.stringify({ day: today, closed: true })) } catch (e) { /* ignore */ } return }
+      var gap = Math.round((Date.parse(today) - Date.parse(day)) / 864e5)
+      if (gap < MEMBER_GAP_DAYS && (day !== today || was.closed)) return
+      if (gap >= MEMBER_GAP_DAYS) { try { store.setItem(key, JSON.stringify({ day: today })) } catch (e) { /* ignore */ } }
+    } else { try { store.setItem(key, JSON.stringify({ day: today })) } catch (e) { /* ignore */ } }
     if (document.querySelector('.lcoann')) return
     var bar = el('div', 'lcoann' + (bf ? ' bfbar' : '')); bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Announcement')
     var said = el('span', '', bf ? '' : ANN.text)
@@ -1030,7 +1041,7 @@
     bar.appendChild(a)
     if (bf) { var dt = el('a', 'bfd', BF.details); dt.href = BF.detailsHref; dt.setAttribute('data-track', 'announce-bf-details'); bar.appendChild(dt) }
     var x = el('button', 'lcoann-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the announcement')
-    x.addEventListener('click', function () { bar.hidden = true; try { store.setItem(key, '1') } catch (e) { /* ignore */ } })
+    x.addEventListener('click', function () { bar.hidden = true; try { store.setItem(key, bf ? '1' : JSON.stringify({ day: localDay(), closed: true })) } catch (e) { /* ignore */ } })
     bar.appendChild(x)
     document.body.insertBefore(bar, document.body.firstChild)
   }
