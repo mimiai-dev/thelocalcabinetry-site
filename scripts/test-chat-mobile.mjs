@@ -54,7 +54,7 @@ function initSource({ visit = false, email = '', route = '', gate = 'off', needE
     window.__vv = (h, t) => { vh = h; vt = t || 0; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')) }
     try {
       localStorage.setItem('lco_welcome_v1', '1')
-      ${popup ? '' : `localStorage.setItem('lco_bfpop26_off', ((d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date()))`}
+      ${popup ? '' : `localStorage.setItem('lco_bfpop26_off', ((d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date())); localStorage.setItem('lco_aipop_off', localStorage.getItem('lco_bfpop26_off'))`}
       ${visit ? `localStorage.setItem('lco_visit_v1', '${VISIT}')` : ''}
       ${email ? `localStorage.setItem('lco_email_v1', ${JSON.stringify(email)})` : ''}
       ${route ? `sessionStorage.setItem('lco_route_v1', ${JSON.stringify(route)})` : ''}
@@ -248,6 +248,16 @@ async function main() {
     await tap('button[data-lco-chat]'); await sleep(900)
     const known = await ev(`({ gate: !document.querySelector('.lcochat-gate').hidden, line: (document.querySelector('.lcochat-mail:not([hidden])') || {}).textContent || '' })`)
     log(!known.gate && /pop@example\.com/.test(known.line), 'chat after the popup: no email step, the line shows the popup\'s address', `(${JSON.stringify(known)})`)
+    await tap('.lcochat-hb button.lcochat-x'); await sleep(300)
+
+    // the AI assistant offer on a phone (owner 2026-12-05): it locks the page like the sale popup, its button opens the chat on the AI path, no keyboard
+    await load(PAGE, { popup: true, gate: 'first', now: '2026-12-05T15:00:00Z' }); await sleep(3400)
+    log((await ev(`!!document.querySelector('.lcobf.lcobf-ai')`)) && (await ev(`document.body.style.position`)) === 'fixed', 'AI offer on a phone: shows, the page behind is locked')
+    const af = await ev(`(() => { const c = document.querySelector('.lcobf-card').getBoundingClientRect(), b = document.querySelector('.lcobf .lcof-go').getBoundingClientRect(); return { l: c.left, r: c.right, t: c.top, b: c.bottom, bh: Math.round(b.height), wide: document.documentElement.scrollWidth > innerWidth } })()`)
+    log(af.l >= 0 && af.r <= W && af.t >= 0 && af.b <= H && af.bh >= 44 && !af.wide, 'AI offer on a phone: the card fits, the button is 44 px+, no side scroll', `(${JSON.stringify(af)})`)
+    await tap('.lcobf .lcof-go'); await sleep(900)
+    const ao = await ev(`({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'), picking: document.querySelector('.lcochat-panel').classList.contains('picking'), gate: !document.querySelector('.lcochat-gate').hidden, pos: document.body.style.position })`)
+    log(!ao.pop && ao.open === 'true' && ao.route === 'ai' && !ao.picking && ao.gate && ao.pos === 'fixed' && !(await ev(typing)), 'AI offer button with a finger: the chat opens on the AI path (its email step), the page stays locked, no keyboard', `(${JSON.stringify(ao)})`)
     await tap('.lcochat-hb button.lcochat-x'); await sleep(300)
 
     // the contact band

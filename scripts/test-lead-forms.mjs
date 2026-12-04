@@ -5,6 +5,8 @@
 //      "Don't show again today" button hides it until the end of the visitor's local day (it shows again the next day; owner 2026-11-18); a sent form
 //      hides it for that local day too, and an old stored 'sent' no longer hides it (#5268); its text meets WCAG AA from the first frame; both keys carry the campaign id; an old "never" no longer hides it; storage blocked = it shows; never after
 //      Nov 30 2026 end of day US Central (2026-12-01T06:00Z); never on /contact; never over the open chat panel; dialog, labels, focus trap, Esc.
+//   A2. after that, the AI assistant offer in the same popup (owner 2026-12-05): once a local day, its button opens the chat on the AI path, a close keeps it away for
+//      the rest of that day (back the next day); never on /design/... or /contact, never to a visitor who chose the AI path or has a conversation; text WCAG AA.
 //   B. the contact band right before the site footer (every page but /contact): fields, consent, product_id = the project.
 // /api/inquiry is stubbed IN THE PAGE (window.fetch): nothing is ever sent to a server. The clock and Math.random are stubbed per case.
 // The form funnel (owner 2026-11-18): chat.js tells window.__tlcForm (stubbed here) the popup shown (which display), closed (x / backdrop / Esc / after sending), "not today" (wire kind popup_never), and its refused fields.
@@ -40,12 +42,15 @@ function serve() {
 }
 
 // the page-side stubs: clock (an absolute instant that keeps flowing), Math.random, blocked storage, the /api/inquiry answer, and the time the popup appeared
-function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, reply = { status: 200, body: { ok: true } } } = {}) {
+function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, route = '', visit = false, at = '', reply = { status: 200, body: { ok: true } } } = {}) {
   return `(() => {
+    ${at ? `history.replaceState(null, '', ${JSON.stringify(at)});` : ''}
     ${now ? `const R = Date, off = R.parse(${JSON.stringify(now)}) - R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off) } static now() { return R.now() + off } } window.Date = D;` : ''}
     ${rnd != null ? `Math.random = () => ${rnd};` : ''}
     ${blocked ? `Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked') } });` : welcome ? '' : `try { localStorage.setItem('lco_welcome_v1', '1') } catch (e) {}`}
-    ${popOff ? `try { const t = new Date(), p = (n) => (n < 10 ? '0' : '') + n; localStorage.setItem('lco_bfpop26_off', t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate())) } catch (e) {}` : ''}
+    ${popOff ? `try { const t = new Date(), p = (n) => (n < 10 ? '0' : '') + n, d = t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); localStorage.setItem('lco_bfpop26_off', d); localStorage.setItem('lco_aipop_off', d) } catch (e) {}` : ''}
+    ${route ? `try { sessionStorage.setItem('lco_route_v1', ${JSON.stringify(route)}) } catch (e) {}` : ''}
+    ${visit ? `try { localStorage.setItem('lco_visit_v1', '${'a'.repeat(32)}') } catch (e) {}` : ''}
     ${legacySent ? `try { localStorage.setItem('lco_bfpop26_off', 'sent') } catch (e) {}` : ''}
     ${legacyNever ? `try { localStorage.setItem('lco_bfpop26_off', 'never'); localStorage.setItem('lco_bfpop26_n', '3') } catch (e) {}` : ''}
     window.__posts = []
@@ -232,8 +237,53 @@ async function main() {
     // 6. the end: Nov 30 end of day US Central = 2026-12-01T06:00Z
     await load(PAGE, { now: '2026-12-01T05:58:00Z', rnd: 0 }); await sleep(3600)
     log(await popOn(), 'Nov 30, 11:58 pm Central: shows')
-    await load(PAGE, { now: '2026-12-01T06:00:01Z', rnd: 0 }); await sleep(5600)
-    log(!(await popOn()), 'Dec 1, 12:00 am Central: never shows')
+    // 推翻 the old "Dec 1: never shows": the Black Friday popup never shows, the AI assistant offer takes its place (owner 2026-12-05)
+    await load(PAGE, { now: '2026-12-01T06:00:01Z', rnd: 0 }); await sleep(3600)
+    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai') && !document.querySelector('.lcobf form') && !/Black Friday/.test(document.querySelector('.lcobf').textContent)`)), 'Dec 1, 12:00 am Central: no Black Friday popup, the AI assistant offer instead')
+
+    // 6b. the AI assistant offer (owner 2026-12-05), on a December date
+    const DEC = '2026-12-05T15:00:00Z', AIOFF = 'lco_aipop_off'
+    await load(PAGE, { now: DEC, rnd: 0 }); await sleep(2200)
+    log(!(await popOn()), 'AI offer: nothing before 3 s')
+    await sleep(1400)
+    const ai = await ev(`(() => { const p = ${pop}; if (!p) return null; return { n: document.querySelectorAll('.lcobf').length, ai: p.classList.contains('lcobf-ai'), role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'),
+      label: document.getElementById(p.getAttribute('aria-labelledby'))?.textContent, line: p.querySelector('.lcobf-body > p')?.textContent, buttons: [...p.querySelectorAll('button')].map((b) => b.textContent),
+      inputs: p.querySelectorAll('input').length, focus: p.contains(document.activeElement), off: localStorage.getItem('${AIOFF}') } })()`)
+    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Design your kitchen with our AI assistant' && ai.line === '5% off your order when you plan it with Muse, our AI designer.'
+      && ai.buttons.join('|') === 'Chat with Muse|×' && ai.inputs === 0 && ai.focus && ai.off === (await ev(localDay)), 'AI offer at 3 s: one dialog, the title, the Muse 5% line, one button and the x, no form, focus inside, the day stored', `(${JSON.stringify(ai)})`)
+    const AITEXT = ['.lcobf-top h2', '.lcobf-body > p', '.lcobf .lcof-go']
+    await ev(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 }); true`)
+    const ac0 = await contrast(AITEXT)
+    await ev(`document.getAnimations().forEach((a) => a.finish()); true`)
+    const ac1 = await contrast(AITEXT)
+    log(allAA(ac0) && allAA(ac1), 'AI offer text meets WCAG AA from the first frame and at rest', `(${JSON.stringify({ ac0, ac1 })})`)
+    await ev(`document.querySelector('.lcobf .lcof-go').click(); true`); await sleep(400)
+    const went = await ev(`({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'),
+      picking: document.querySelector('.lcochat-panel').classList.contains('picking'), choice: !!document.querySelector('.lcochat-route .lcoroute-b'), mode: document.querySelector('.lcochat-mode')?.textContent })`)
+    log(!went.pop && went.open === 'true' && went.route === 'ai' && !went.picking && !went.choice && went.mode === 'AI-powered design', 'AI offer button: the popup goes, the chat opens on the AI path (no choice screen)', `(${JSON.stringify(went)})`)
+    await load(PAGE, { now: DEC, rnd: 0 }, true); await sleep(5600)
+    log(!(await popOn()), 'AI offer: shown once, not again that day')
+    await load(PAGE, { now: DEC, rnd: 0 }); await sleep(3600)
+    await key('Escape', 'Escape'); await sleep(200)
+    log(!(await popOn()), 'AI offer: Escape closes it')
+    await load(PAGE, { now: '2026-12-05T20:00:00Z', rnd: 0 }, true); await sleep(5600)
+    log(!(await popOn()), 'AI offer closed: it stays away for the rest of that local day')
+    await load(PAGE, { now: '2026-12-06T15:00:00Z', rnd: 0 }, true); await sleep(3600)
+    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai')`)), 'AI offer: the next day it shows again (a hide lasts one local day at most)')
+    await ev(`document.querySelector('.lcobf-x').click(); true`)
+    for (const at of ['/design/', '/design/kitchen/']) {
+      await load(PAGE, { now: DEC, rnd: 0, at }); await sleep(5600)
+      log((await ev('location.pathname')) === at && !!(await ev(`!!document.querySelector('button[data-lco-chat]')`)) && !(await popOn()), `AI offer: never on ${at}`)
+    }
+    await load('/contact/', { now: DEC, rnd: 0 }); await sleep(5600)
+    log(!(await popOn()), 'AI offer: never on /contact')
+    await load(PAGE, { now: DEC, rnd: 0, route: 'ai' }); await sleep(5600)
+    log(!(await popOn()), 'AI offer: not for a visitor who already chose the AI path')
+    await load(PAGE, { now: DEC, rnd: 0, visit: true }); await sleep(5600)
+    log(!(await popOn()), 'AI offer: not for a visitor who already has a conversation')
+    await load(PAGE, { now: DEC, rnd: 0 }); await sleep(1200)
+    await ev(`document.querySelector('button[data-lco-chat]').click(); true`); await sleep(4400)
+    log(!(await popOn()), 'AI offer: not over the open chat panel')
 
     // 7. never on /contact (no band there either); never over the open chat panel
     await load('/contact/', { now: NOV, rnd: 0 }); await sleep(5600)

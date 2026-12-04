@@ -1148,7 +1148,8 @@
   function bfpOff(v) { try { localStorage.setItem(BFP_OFF, v) } catch (e) { /* memory only */ } }
   function bfpGone() { try { var v = localStorage.getItem(BFP_OFF); return v === localDay() } catch (e) { return false } }
   function bfPopArm() {
-    if (Date.now() > BF_POP_END || isContactPage() || bfpGone()) return
+    if (Date.now() > BF_POP_END) return aiPopArm()
+    if (isContactPage() || bfpGone()) return
     setTimeout(bfPopShow, 3000 + Math.floor(Math.random() * 2001))
   }
   function bfPopClose() {
@@ -1207,10 +1208,14 @@
       })
     })
     // how a person closed it is told here, at each place (bfPopClose is also called by "never", the Close after sending and the band's send)
-    x.addEventListener('click', function () { tlcForm('popup_closed', { h: 'x' }); bfPopClose() })
-    bfp.addEventListener('click', function (e) { if (e.target === bfp) { tlcForm('popup_closed', { h: 'backdrop' }); bfPopClose() } })
+    popWire(card, x, function (h) { tlcForm('popup_closed', { h: h }) })
+  }
+  // the popup's x, a click outside and Escape close it; Tab stays inside the card; the card (not a field) takes the focus. said(how) is told each close.
+  function popWire(card, x, said) {
+    x.addEventListener('click', function () { said('x'); bfPopClose() })
+    bfp.addEventListener('click', function (e) { if (e.target === bfp) { said('backdrop'); bfPopClose() } })
     bfp.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.stopPropagation(); tlcForm('popup_closed', { h: 'esc' }); bfPopClose(); return }
+      if (e.key === 'Escape') { e.stopPropagation(); said('esc'); bfPopClose(); return }
       if (e.key !== 'Tab') return
       var f = Array.prototype.filter.call(card.querySelectorAll('button,a[href],input,select,textarea'), function (q) { return !q.disabled && q.offsetParent !== null })
       if (!f.length) return
@@ -1219,6 +1224,37 @@
       else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus() }
     })
     try { card.focus({ preventScroll: true }) } catch (e) { /* ignore */ }   // the dialog, not a field: no phone keyboard jumps up
+  }
+
+  // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
+  // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date. One button opens the chat on that path, as its "AI assistant" choice does.
+  // At most once a local day: shown = gone until the end of the visitor's day, whatever closes it. Never on /contact or /design/..., never over the open chat or the
+  // welcome card, never to a visitor who already chose the AI path or has a conversation. Its own key; no form, so no form funnel (data-track only).
+  var AI_POP_ID = 'aipop', AIP_OFF = 'lco_' + AI_POP_ID + '_off'   // the local day it was shown (YYYY-MM-DD)
+  function isDesignPage() { return /^\/design(\/|$)/.test(location.pathname) }
+  function aiPopNo() {
+    if (isContactPage() || isDesignPage() || state.open || state.id || state.route === 'ai') return true
+    try { return localStorage.getItem(AIP_OFF) === localDay() } catch (e) { return false }
+  }
+  function aiPopArm() { if (!aiPopNo()) setTimeout(aiPopShow, 3000 + Math.floor(Math.random() * 2001)) }
+  function aiPopShow() {
+    if (bfp || aiPopNo() || (cat && !cat.hidden && !catBar)) return
+    try { localStorage.setItem(AIP_OFF, localDay()) } catch (e) { /* storage blocked: it shows again on the next page */ }
+    bfpFrom = document.activeElement; bfpShownHere = true
+    bfp = el('div', 'lcobf lcobf-ai'); bfp.setAttribute('role', 'dialog'); bfp.setAttribute('aria-modal', 'true'); bfp.setAttribute('aria-labelledby', 'lcobf-h')
+    var card = el('div', 'lcobf-card'); card.tabIndex = -1
+    var top = el('div', 'lcobf-top')
+    var h = el('h2', '', 'Design your kitchen with our AI assistant'); h.id = 'lcobf-h'; top.appendChild(h)
+    var x = el('button', 'lcobf-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-track', 'aipop-x')
+    var body = el('div', 'lcobf-body')
+    body.appendChild(el('p', '', '5% off your order when you plan it with Muse, our AI designer.'))
+    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'button'; go.setAttribute('data-track', 'aipop-chat')
+    go.addEventListener('click', function () { bfPopClose(); pickRoute('ai'); open() })
+    body.appendChild(go)
+    var main = el('div', 'lcobf-main'); main.appendChild(top); main.appendChild(body)
+    var pic = el('div', 'lcobf-pic'); pic.setAttribute('aria-hidden', 'true')
+    card.appendChild(pic); card.appendChild(main); card.appendChild(x); bfp.appendChild(card); document.body.appendChild(bfp)
+    popWire(card, x, function () {})
   }
 
   // The contact band (owner 2026-11-17: "have a contact form by the end every page a part of the footer … like a part that right before footer"): a soft panel
@@ -1329,9 +1365,10 @@
   function opt(val, icon, title, sub) {
     var b = el('button', 'lcoroute-b ' + val); b.type = 'button'; b.setAttribute('data-track', 'route-' + val)
     b.appendChild(icoBox(icon)); var t = el('span', 'lcoroute-t'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(t)
-    b.addEventListener('click', function () { setRoute(val); state.mode = ''; resetLog(); applyMode(); applyGate() })
+    b.addEventListener('click', function () { pickRoute(val) })
     return b
   }
+  function pickRoute(val) { setRoute(val); state.mode = ''; resetLog(); applyMode(); applyGate() }
   // WhatsApp and Call on the person path: plain links (a new tab / the phone app); nothing is sent from the chat
   function optLink(href, val, icon, title, sub, blank) {
     var a = el('a', 'lcoroute-b ' + val); a.href = href; a.setAttribute('data-track', 'route-' + val)
