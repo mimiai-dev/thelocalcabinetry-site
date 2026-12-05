@@ -54,7 +54,7 @@ function initSource({ visit = false, email = '', route = '', gate = 'off', needE
     window.__vv = (h, t) => { vh = h; vt = t || 0; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')) }
     try {
       localStorage.setItem('lco_welcome_v1', '1')
-      ${popup ? '' : `localStorage.setItem('lco_bfpop26_off', ((d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date())); localStorage.setItem('lco_aipop_off', localStorage.getItem('lco_bfpop26_off'))`}
+      ${popup ? '' : `localStorage.setItem('lco_bfpop26_off', ((d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date())); localStorage.setItem('lco_aipop2_off', localStorage.getItem('lco_bfpop26_off'))`}
       ${visit ? `localStorage.setItem('lco_visit_v1', '${VISIT}')` : ''}
       ${email ? `localStorage.setItem('lco_email_v1', ${JSON.stringify(email)})` : ''}
       ${route ? `sessionStorage.setItem('lco_route_v1', ${JSON.stringify(route)})` : ''}
