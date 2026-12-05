@@ -456,6 +456,7 @@
     if (need && message) gateMsg.textContent = message
     var step = need ? 'gate' : picking() ? 'pick' : 'chat', changed = step !== gateWas; gateWas = step
     paintMail()
+    if (step === 'chat' && aiAsk) { var q = aiAsk; aiAsk = ''; if (ta.value.trim() === q) send() }
     // Focus only when the step really changed, and on a phone only when the keyboard is already up (Start chat moves it from the email field to the message box,
     // in the same task, so the keyboard stays). It used to focus on EVERY call: the config read that every open makes, and the route tap, popped the phone keyboard
     // over the room chips right after opening (owner 2026-11-18, "glitchy when the keyboard opens and closes").
@@ -1232,9 +1233,9 @@
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
   // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
   // the x / Escape / a click outside close it for that page only, "Don't show again today" on a display within 10 minutes of the last one hides it until the end of the
-  // visitor's local day. A box to type in: what is typed opens the chat on the AI path and is sent there (or waits in the chat box behind the email step).
+  // visitor's local day. A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once the step is passed).
   // Never on /contact or /design/..., never over the open chat or the welcome card. Its own keys (a new id: the old lco_aipop_off held the day it was first shown).
-  var AI_POP_ID = 'aipop2', AIP_N = 'lco_' + AI_POP_ID + '_n', AIP_T = 'lco_' + AI_POP_ID + '_t', AIP_OFF = 'lco_' + AI_POP_ID + '_off'
+  var aiAsk = '', AI_POP_ID = 'aipop2', AIP_N = 'lco_' + AI_POP_ID + '_n', AIP_T = 'lco_' + AI_POP_ID + '_t', AIP_OFF = 'lco_' + AI_POP_ID + '_off'
   function isDesignPage() { return /^\/design(\/|$)/.test(location.pathname) }
   function aiPopNo() {
     if (isContactPage() || isDesignPage() || state.open) return true
@@ -1274,6 +1275,7 @@
     if (!text || !ta) return
     ta.value = text; grow()
     if (!state.needEmail && !panel.classList.contains('gating')) send()
+    else aiAsk = text
   }
 
   // The contact band (owner 2026-11-17: "have a contact form by the end every page a part of the footer … like a part that right before footer"): a soft panel

@@ -42,7 +42,7 @@ function serve() {
 }
 
 // the page-side stubs: clock (an absolute instant that keeps flowing), Math.random, blocked storage, the /api/inquiry answer, and the time the popup appeared
-function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, route = '', visit = false, at = '', reply = { status: 200, body: { ok: true } } } = {}) {
+function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, route = '', visit = false, at = '', gate = 'off', reply = { status: 200, body: { ok: true } } } = {}) {
   return `(() => {
     ${at ? `history.replaceState(null, '', ${JSON.stringify(at)});` : ''}
     ${now ? `const R = Date, off = R.parse(${JSON.stringify(now)}) - R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off) } static now() { return R.now() + off } } window.Date = D;` : ''}
@@ -64,7 +64,7 @@ function initSource({ now = null, rnd = null, blocked = false, welcome = false, 
         return Promise.resolve(new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } }))
       }
       if (String(url).includes('/design/api/') && String(url).endsWith('/message') && opt.method === 'POST') window.__chat.push(String(opt.body || ''))
-      if (String(url).includes('/design/api/')) return Promise.resolve(new Response('{"enabled":true,"email_gate":"off"}', { status: 200, headers: { 'content-type': 'application/json' } }))
+      if (String(url).includes('/design/api/')) return Promise.resolve(new Response('{"enabled":true,"email_gate":"${gate}"}', { status: 200, headers: { 'content-type': 'application/json' } }))
       return real(url, opt)
     }
     new MutationObserver(() => { if (!window.__bfAt && document.querySelector('.lcobf')) window.__bfAt = performance.now() }).observe(document, { childList: true, subtree: true })
@@ -282,10 +282,17 @@ async function main() {
     const AIASK = 'A small kitchen, white shaker, about 10 feet'
     const aiType = `(() => { const i = document.querySelector('.lcobf-ai input[name=message]'); i.value = ${JSON.stringify(AIASK)}; i.form.requestSubmit(); return true })()`
     const aiState = `({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'), box: document.querySelector('.lcochat-panel textarea').value, gate: !document.querySelector('.lcochat-gate').hidden, chat: window.__chat.map((b) => JSON.parse(b)) })`
-    await load(PAGE, { now: DEC, rnd: 0 }); await sleep(3600)
+    await load(PAGE, { now: DEC, rnd: 0, gate: 'first' }); await sleep(3600)
     await ev(aiType); await sleep(600)
     const waits = await ev(aiState)
-    log(!waits.pop && waits.open === 'true' && waits.route === 'ai' && waits.gate && waits.box === AIASK && waits.chat.length === 0, 'AI offer box, no email yet: the chat opens on the AI path at its email step, what was typed waits in the chat box (#6372)', `(${JSON.stringify(waits)})`)
+    log(!waits.pop && waits.open === 'true' && waits.route === 'ai' && waits.gate && waits.box === AIASK && waits.chat.length === 0, 'AI offer box, email step on: the chat opens on the AI path at its email step, what was typed waits in the chat box (#6372)', `(${JSON.stringify(waits)})`)
+    await ev(`(() => { const i = document.querySelector('.lcochat-gate input'); i.value = 'muse@example.com'; i.form.requestSubmit(); return true })()`); await sleep(600)
+    const passed = await ev(aiState)
+    log(!passed.gate && passed.chat.length === 1 && passed.chat[0].text === AIASK && passed.chat[0].route === 'ai' && passed.chat[0].email === 'muse@example.com', 'AI offer box: once the email step is passed, what was typed is sent on the AI path (#6372)', `(${JSON.stringify(passed)})`)
+    await load(PAGE, { now: DEC, rnd: 0 }); await sleep(3600)
+    await ev(aiType); await sleep(900)
+    const nogate = await ev(aiState)
+    log(!nogate.pop && nogate.open === 'true' && !nogate.gate && nogate.chat.length === 1 && nogate.chat[0].text === AIASK && nogate.chat[0].route === 'ai', 'AI offer box, email step off: what is typed is sent once the chat reads its settings (#6372)', `(${JSON.stringify(nogate)})`)
     await load(PAGE, { now: DEC, rnd: 0 }); await ev(`localStorage.setItem('lco_email_v1', 'muse@example.com'); true`)
     await load(PAGE, { now: DEC, rnd: 0 }, true); await sleep(3600)
     await ev(aiType); await sleep(600)
