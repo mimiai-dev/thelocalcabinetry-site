@@ -1233,7 +1233,7 @@
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
   // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
   // the x / Escape / a click outside close it for that page only, "Don't show again today" on a display within 10 minutes of the last one hides it until the end of the
-  // visitor's local day. A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once the step is passed).
+  // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once the step is passed).
   // Never on /contact or /design/..., never over the open chat or the welcome card. Its own keys (a new id: the old lco_aipop_off held the day it was first shown).
   var aiAsk = '', AI_POP_ID = 'aipop2', AIP_N = 'lco_' + AI_POP_ID + '_n', AIP_T = 'lco_' + AI_POP_ID + '_t', AIP_OFF = 'lco_' + AI_POP_ID + '_off'
   function isDesignPage() { return /^\/design(\/|$)/.test(location.pathname) }
@@ -1260,7 +1260,7 @@
     body.appendChild(form)
     if (t.again && t.kept) {
       var never = el('button', 'lcobf-never', 'Don’t show again today'); never.type = 'button'; never.setAttribute('data-track', 'aipop-today')
-      never.addEventListener('click', function () { try { localStorage.setItem(AIP_OFF, localDay()) } catch (er) { /* memory only */ } bfPopClose() })
+      never.addEventListener('click', function () { aiPopOff(); bfPopClose() })
       body.appendChild(never)
     }
     var main = el('div', 'lcobf-main'); main.appendChild(top); main.appendChild(body)
@@ -1268,8 +1268,9 @@
     card.appendChild(pic); card.appendChild(main); card.appendChild(x); bfp.appendChild(card); document.body.appendChild(bfp)
     popWire(card, x, function () {})
   }
+  function aiPopOff() { try { localStorage.setItem(AIP_OFF, localDay()) } catch (e) { /* memory only */ } }
   function aiPopGo(text) {
-    bfPopClose()
+    aiPopOff(); bfPopClose()
     if (!state.id) pickRoute('ai')
     open()
     if (!text || !ta) return
@@ -1315,7 +1316,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault()
       lcoPost(form, msg, go, sel.value, function () {
-        bfpOff(localDay()); bfPopClose()   // they gave us their details: the sale popup has nothing more to ask today
+        bfpOff(localDay()); aiPopOff(); bfPopClose()   // they gave us their details: the sale popup has nothing more to ask today
         var done = el('p', 'lcof-ok', 'Thank you! We will reply by email, usually within one business day.'); done.setAttribute('role', 'status'); done.tabIndex = -1
         done.style.minHeight = form.offsetHeight + 'px'; done.style.display = 'flex'; done.style.alignItems = 'center'; done.style.justifyContent = 'center'; done.style.textAlign = 'center'   // the page below does not jump up
         form.parentNode.replaceChild(done, form)

@@ -279,6 +279,10 @@ async function main() {
     const went = await ev(`({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'),
       picking: document.querySelector('.lcochat-panel').classList.contains('picking'), choice: !!document.querySelector('.lcochat-route .lcoroute-b'), mode: document.querySelector('.lcochat-mode')?.textContent, sent: window.__chat.length })`)
     log(!went.pop && went.open === 'true' && went.route === 'ai' && !went.picking && !went.choice && went.mode === 'AI-powered design' && went.sent === 0, 'AI offer button, nothing typed: the popup goes, the chat opens on the AI path (no choice screen), nothing sent', `(${JSON.stringify(went)})`)
+    await load(PAGE, { now: '2026-12-05T16:00:00Z', rnd: 0 }, true); await sleep(5600)
+    log(!(await popOn()) && (await ev(`localStorage.getItem('${AIOFF}')`)) === (await ev(localDay)), 'AI offer used: not again the same day, as a sent Black Friday form (#6372)')
+    await load(PAGE, { now: '2026-12-06T15:00:00Z', rnd: 0 }, true); await sleep(3600)
+    log(await popOn(), 'AI offer used: the next day it shows again (#6372)')
     const AIASK = 'A small kitchen, white shaker, about 10 feet'
     const aiType = `(() => { const i = document.querySelector('.lcobf-ai input[name=message]'); i.value = ${JSON.stringify(AIASK)}; i.form.requestSubmit(); return true })()`
     const aiState = `({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'), box: document.querySelector('.lcochat-panel textarea').value, gate: !document.querySelector('.lcochat-gate').hidden, chat: window.__chat.map((b) => JSON.parse(b)) })`
