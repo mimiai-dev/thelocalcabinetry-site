@@ -63,7 +63,7 @@ function initSource({ now = null, rnd = null, blocked = false, welcome = false, 
         const r = ${JSON.stringify(reply)}
         return Promise.resolve(new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } }))
       }
-      if (String(url).includes('/design/api/') && /\/message$/.test(String(url)) && opt.method === 'POST') window.__chat.push(String(opt.body || ''))
+      if (String(url).includes('/design/api/') && String(url).endsWith('/message') && opt.method === 'POST') window.__chat.push(String(opt.body || ''))
       if (String(url).includes('/design/api/')) return Promise.resolve(new Response('{"enabled":true,"email_gate":"off"}', { status: 200, headers: { 'content-type': 'application/json' } }))
       return real(url, opt)
     }
