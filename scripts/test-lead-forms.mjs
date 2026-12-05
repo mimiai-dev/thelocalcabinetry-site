@@ -42,7 +42,7 @@ function serve() {
 }
 
 // the page-side stubs: clock (an absolute instant that keeps flowing), Math.random, blocked storage, the /api/inquiry answer, and the time the popup appeared
-function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, route = '', visit = false, at = '', gate = 'off', reply = { status: 200, body: { ok: true } } } = {}) {
+function initSource({ now = null, rnd = null, blocked = false, welcome = false, popOff = false, legacyNever = false, legacySent = false, route = '', visit = false, at = '', gate = 'off', mode = '', reply = { status: 200, body: { ok: true } } } = {}) {
   return `(() => {
     ${at ? `history.replaceState(null, '', ${JSON.stringify(at)});` : ''}
     ${now ? `const R = Date, off = R.parse(${JSON.stringify(now)}) - R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off) } static now() { return R.now() + off } } window.Date = D;` : ''}
@@ -63,6 +63,7 @@ function initSource({ now = null, rnd = null, blocked = false, welcome = false, 
         const r = ${JSON.stringify(reply)}
         return Promise.resolve(new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } }))
       }
+      if (${JSON.stringify(mode)} && String(url).includes('/design/api/') && String(url).includes('/messages')) return Promise.resolve(new Response(JSON.stringify({ mode: ${JSON.stringify(mode)}, messages: [] }), { status: 200, headers: { 'content-type': 'application/json' } }))
       if (String(url).includes('/design/api/') && String(url).endsWith('/message') && opt.method === 'POST') window.__chat.push(String(opt.body || ''))
       if (String(url).includes('/design/api/')) return Promise.resolve(new Response('{"enabled":true,"email_gate":"${gate}"}', { status: 200, headers: { 'content-type': 'application/json' } }))
       return real(url, opt)
@@ -273,7 +274,7 @@ async function main() {
     await load(PAGE, { now: '2026-12-06T15:00:00Z', rnd: 0 }, true); await sleep(3600)
     log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai')`)) && !(await ev(`!!document.querySelector('.lcobf-never')`)), 'AI offer: the next day it shows again, the first display has only the x (#6372)')
     await load(PAGE, { now: '2026-12-06T15:20:00Z', rnd: 0 }, true); await sleep(3600)
-    log((await popOn()) && !(await ev(`!!document.querySelector('.lcobf-never')`)), 'AI offer: a display 20 minutes after the last has only the x, as the Black Friday one (#6372)')
+    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-never')`)), 'AI offer: the second display of the day has "Don\'t show again today", even 20 minutes after the first (#6372)')
     await load(PAGE, { now: DEC, rnd: 0 }); await sleep(3600)
     await ev(`document.querySelector('.lcobf .lcof-go').click(); true`); await sleep(400)
     const went = await ev(`({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'),
@@ -312,6 +313,16 @@ async function main() {
     log(await popOn(), 'AI offer: shows to a visitor who already chose the AI path, as the Black Friday one did (#6372)')
     await load(PAGE, { now: DEC, rnd: 0, visit: true }); await sleep(5600)
     log(await popOn(), 'AI offer: shows to a visitor who already has a conversation, as the Black Friday one did (#6372)')
+    await ev(aiType); await sleep(900)
+    const kept = await ev(aiState)
+    log(!kept.pop && kept.open === 'true' && kept.box === AIASK && kept.chat.length === 0, 'AI offer box, a chat not known to be with the AI: what is typed waits in the chat box, nothing sent (#6372)', `(${JSON.stringify(kept)})`)
+    await load(PAGE, { now: DEC, rnd: 0, visit: true, mode: 'human' }); await sleep(1000)
+    await ev(`document.querySelector('button[data-lco-chat]').click(); true`); await sleep(800)
+    await ev(`document.querySelector('.lcochat-hb button.lcochat-x').click(); true`); await sleep(3800)
+    log(await popOn(), 'AI offer: shows to a visitor whose chat is with a person (#6372)')
+    await ev(aiType); await sleep(900)
+    const human = await ev(`${aiState.slice(0, -2)}, line: document.querySelector('.lcochat-mode').textContent })`)
+    log(!human.pop && human.open === 'true' && human.line === 'You are talking with a person' && human.box === AIASK && human.chat.length === 0, 'AI offer box, a chat with a person: the chat opens, what is typed waits in the chat box for the visitor to send (#6372)', `(${JSON.stringify(human)})`)
     await load(PAGE, { now: DEC, rnd: 0 }); await sleep(1200)
     await ev(`document.querySelector('button[data-lco-chat]').click(); true`); await sleep(4400)
     log(!(await popOn()), 'AI offer: not over the open chat panel')

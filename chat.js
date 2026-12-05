@@ -1232,8 +1232,9 @@
 
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
   // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
-  // the x / Escape / a click outside close it for that page only, "Don't show again today" on a display within 10 minutes of the last one hides it until the end of the
-  // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once the step is passed).
+  // the x / Escape / a click outside close it for that page only, "Don't show again today" from the second display of the day hides it until the end of the
+  // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once
+  // the step is passed); a chat that is not known to be with the AI (a person may be answering) gets it in the box, for the visitor to send.
   // Never on /contact or /design/..., never over the open chat or the welcome card. Its own keys (a new id: the old lco_aipop_off held the day it was first shown).
   var aiAsk = '', AI_POP_ID = 'aipop2', AIP_N = 'lco_' + AI_POP_ID + '_n', AIP_T = 'lco_' + AI_POP_ID + '_t', AIP_OFF = 'lco_' + AI_POP_ID + '_off'
   function isDesignPage() { return /^\/design(\/|$)/.test(location.pathname) }
@@ -1258,7 +1259,7 @@
     var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; go.setAttribute('data-track', 'aipop-chat'); form.appendChild(go)
     form.addEventListener('submit', function (e) { e.preventDefault(); aiPopGo(ask.value.trim().slice(0, MAX_TEXT)) })
     body.appendChild(form)
-    if (t.again && t.kept) {
+    if (t.n > 1 && t.kept) {
       var never = el('button', 'lcobf-never', 'Don’t show again today'); never.type = 'button'; never.setAttribute('data-track', 'aipop-today')
       never.addEventListener('click', function () { aiPopOff(); bfPopClose() })
       body.appendChild(never)
@@ -1271,10 +1272,12 @@
   function aiPopOff() { try { localStorage.setItem(AIP_OFF, localDay()) } catch (e) { /* memory only */ } }
   function aiPopGo(text) {
     aiPopOff(); bfPopClose()
+    var mine = !state.id || state.mode === 'ai'
     if (!state.id) pickRoute('ai')
     open()
     if (!text || !ta) return
     ta.value = text; grow()
+    if (!mine) return
     if (!state.needEmail && !panel.classList.contains('gating')) send()
     else aiAsk = text
   }
