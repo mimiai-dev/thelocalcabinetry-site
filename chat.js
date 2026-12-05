@@ -456,6 +456,7 @@
     if (need && message) gateMsg.textContent = message
     var step = need ? 'gate' : picking() ? 'pick' : 'chat', changed = step !== gateWas; gateWas = step
     paintMail()
+    if (step === 'chat' && aiAsk) { var q = aiAsk; aiAsk = ''; if (ta.value.trim() === q) send() }
     // Focus only when the step really changed, and on a phone only when the keyboard is already up (Start chat moves it from the email field to the message box,
     // in the same task, so the keyboard stays). It used to focus on EVERY call: the config read that every open makes, and the route tap, popped the phone keyboard
     // over the room chips right after opening (owner 2026-11-18, "glitchy when the keyboard opens and closes").
@@ -1147,6 +1148,14 @@
   var bfp = null, bfpFrom = null, bfpShownHere = false   // shown on this page: the welcome card waits for the next one (two modals in a row is too much)
   function bfpOff(v) { try { localStorage.setItem(BFP_OFF, v) } catch (e) { /* memory only */ } }
   function bfpGone() { try { var v = localStorage.getItem(BFP_OFF); return v === localDay() } catch (e) { return false } }
+  // displays are counted per local day (owner 2026-11-18: the opt-out shows only from the 2nd display, the 1st has just the X — every day, since the
+  // opt-out only lasts the day): stored as "YYYY-MM-DD:n"; a new day starts again at 1. An old plain count reads as a past day.
+  function popTally(nKey, tKey) {
+    var n = 1, kept = false, again = false
+    try { var raw = String(localStorage.getItem(nKey) || ''), d = localDay(), m = /^(\d{4}-\d{2}-\d{2}):(\d+)$/.exec(raw); n = (m && m[1] === d ? parseInt(m[2], 10) : 0) + 1; var v = d + ':' + n; localStorage.setItem(nKey, v); kept = localStorage.getItem(nKey) === v } catch (e) { n = 1; kept = false }
+    try { var now = Date.now(), last = parseInt(localStorage.getItem(tKey) || '', 10); again = isFinite(last) && Math.abs(now - last) <= BFP_AGAIN_MS; localStorage.setItem(tKey, String(now)); kept = kept && localStorage.getItem(tKey) === String(now) } catch (e) { again = false }
+    return { n: n, kept: kept, again: again }
+  }
   function bfPopArm() {
     if (Date.now() > BF_POP_END) return aiPopArm()
     if (isContactPage() || bfpGone()) return
@@ -1160,12 +1169,7 @@
   function bfPopShow() {
     if (bfp || Date.now() > BF_POP_END || isContactPage() || bfpGone()) return
     if (state.open || (cat && !cat.hidden && !catBar)) return   // never over the chat panel or the welcome card; the next page tries again
-    var n = 1, kept = false
-    // displays are counted per local day (owner 2026-11-18: the opt-out shows only from the 2nd display, the 1st has just the X — every day, since the
-    // opt-out only lasts the day): stored as "YYYY-MM-DD:n"; a new day starts again at 1. An old plain count reads as a past day.
-    try { var raw = String(localStorage.getItem(BFP_N) || ''), d = localDay(), m = /^(\d{4}-\d{2}-\d{2}):(\d+)$/.exec(raw); n = (m && m[1] === d ? parseInt(m[2], 10) : 0) + 1; var v = d + ':' + n; localStorage.setItem(BFP_N, v); kept = localStorage.getItem(BFP_N) === v } catch (e) { n = 1; kept = false }
-    var again = false
-    try { var now = Date.now(), last = parseInt(localStorage.getItem(BFP_T) || '', 10); again = isFinite(last) && Math.abs(now - last) <= BFP_AGAIN_MS; localStorage.setItem(BFP_T, String(now)); kept = kept && localStorage.getItem(BFP_T) === String(now) } catch (e) { again = false }
+    var t = popTally(BFP_N, BFP_T), n = t.n, kept = t.kept, again = t.again
     bfpFrom = document.activeElement; bfpShownHere = true
     bfp = el('div', 'lcobf'); bfp.setAttribute('role', 'dialog'); bfp.setAttribute('aria-modal', 'true'); bfp.setAttribute('aria-labelledby', 'lcobf-h')
     var card = el('div', 'lcobf-card'); card.tabIndex = -1
@@ -1227,19 +1231,21 @@
   }
 
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
-  // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date. One button opens the chat on that path, as its "AI assistant" choice does.
-  // At most once a local day: shown = gone until the end of the visitor's day, whatever closes it. Never on /contact or /design/..., never over the open chat or the
-  // welcome card, never to a visitor who already chose the AI path or has a conversation. Its own key; no form, so no form funnel (data-track only).
-  var AI_POP_ID = 'aipop', AIP_OFF = 'lco_' + AI_POP_ID + '_off'   // the local day it was shown (YYYY-MM-DD)
+  // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
+  // the x / Escape / a click outside close it for that page only, "Don't show again today" from the second display of the day hides it until the end of the
+  // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once
+  // the step is passed); a chat that is not known to be with the AI (a person may be answering) gets it in the box, for the visitor to send.
+  // Never on /contact or /design/..., never over the open chat or the welcome card. Its own keys (a new id: the old lco_aipop_off held the day it was first shown).
+  var aiAsk = '', AI_POP_ID = 'aipop2', AIP_N = 'lco_' + AI_POP_ID + '_n', AIP_T = 'lco_' + AI_POP_ID + '_t', AIP_OFF = 'lco_' + AI_POP_ID + '_off'
   function isDesignPage() { return /^\/design(\/|$)/.test(location.pathname) }
   function aiPopNo() {
-    if (isContactPage() || isDesignPage() || state.open || state.id || state.route === 'ai') return true
+    if (isContactPage() || isDesignPage() || state.open) return true
     try { return localStorage.getItem(AIP_OFF) === localDay() } catch (e) { return false }
   }
   function aiPopArm() { if (!aiPopNo()) setTimeout(aiPopShow, 3000 + Math.floor(Math.random() * 2001)) }
   function aiPopShow() {
     if (bfp || aiPopNo() || (cat && !cat.hidden && !catBar)) return
-    try { localStorage.setItem(AIP_OFF, localDay()) } catch (e) { /* storage blocked: it shows again on the next page */ }
+    var t = popTally(AIP_N, AIP_T)
     bfpFrom = document.activeElement; bfpShownHere = true
     bfp = el('div', 'lcobf lcobf-ai'); bfp.setAttribute('role', 'dialog'); bfp.setAttribute('aria-modal', 'true'); bfp.setAttribute('aria-labelledby', 'lcobf-h')
     var card = el('div', 'lcobf-card'); card.tabIndex = -1
@@ -1248,13 +1254,32 @@
     var x = el('button', 'lcobf-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-track', 'aipop-x')
     var body = el('div', 'lcobf-body')
     body.appendChild(el('p', '', '5% off your order when you plan it with Muse, our AI designer.'))
-    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'button'; go.setAttribute('data-track', 'aipop-chat')
-    go.addEventListener('click', function () { bfPopClose(); pickRoute('ai'); open() })
-    body.appendChild(go)
+    var form = el('form', 'lcobf-f'); form.noValidate = true; form.setAttribute('data-track', 'aipop-form')
+    var ask = lcoField(form, 'What would you like to build?', 'message', 'text'); ask.required = false; ask.maxLength = MAX_TEXT; ask.autocomplete = 'off'; ask.placeholder = 'A kitchen, a vanity, a closet...'
+    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; go.setAttribute('data-track', 'aipop-chat'); form.appendChild(go)
+    form.addEventListener('submit', function (e) { e.preventDefault(); aiPopGo(ask.value.trim().slice(0, MAX_TEXT)) })
+    body.appendChild(form)
+    if (t.n > 1 && t.kept) {
+      var never = el('button', 'lcobf-never', 'Don’t show again today'); never.type = 'button'; never.setAttribute('data-track', 'aipop-today')
+      never.addEventListener('click', function () { aiPopOff(); bfPopClose() })
+      body.appendChild(never)
+    }
     var main = el('div', 'lcobf-main'); main.appendChild(top); main.appendChild(body)
     var pic = el('div', 'lcobf-pic'); pic.setAttribute('aria-hidden', 'true')
     card.appendChild(pic); card.appendChild(main); card.appendChild(x); bfp.appendChild(card); document.body.appendChild(bfp)
     popWire(card, x, function () {})
+  }
+  function aiPopOff() { try { localStorage.setItem(AIP_OFF, localDay()) } catch (e) { /* memory only */ } }
+  function aiPopGo(text) {
+    aiPopOff(); bfPopClose()
+    var mine = !state.id || state.mode === 'ai'
+    if (!state.id) pickRoute('ai')
+    open()
+    if (!text || !ta) return
+    ta.value = text; grow()
+    if (!mine) return
+    if (!state.needEmail && !panel.classList.contains('gating')) send()
+    else aiAsk = text
   }
 
   // The contact band (owner 2026-11-17: "have a contact form by the end every page a part of the footer … like a part that right before footer"): a soft panel
@@ -1294,7 +1319,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault()
       lcoPost(form, msg, go, sel.value, function () {
-        bfpOff(localDay()); bfPopClose()   // they gave us their details: the sale popup has nothing more to ask today
+        bfpOff(localDay()); aiPopOff(); bfPopClose()   // they gave us their details: the sale popup has nothing more to ask today
         var done = el('p', 'lcof-ok', 'Thank you! We will reply by email, usually within one business day.'); done.setAttribute('role', 'status'); done.tabIndex = -1
         done.style.minHeight = form.offsetHeight + 'px'; done.style.display = 'flex'; done.style.alignItems = 'center'; done.style.justifyContent = 'center'; done.style.textAlign = 'center'   // the page below does not jump up
         form.parentNode.replaceChild(done, form)
