@@ -66,7 +66,10 @@
   var upAccept = OLD_ACCEPT, upMax = MAX_PHOTO
 
   var state = { id: null, last: 0, open: false, busy: false, timer: 0, idleSince: Date.now(), seen: {}, files: [], closed: false, lastFrom: '', typing: null, typingTimer: 0, emailAsked: false, emailTimer: 0, sentOnce: false, day: '', owedSince: 0, ackSeen: false, still: null, chipsEl: null, route: '', mode: '', humanTyping: false, email: '', emailMode: 'first', maxUs: 0, seenSent: 0, needEmail: false, emailCard: null }
+  var auto = { armed: false, probe: false, upto: 0, wait: false }, LISTEN_MS = 30 * 60000
+  function listening() { return (state.open && !document.hidden) || !!state.owedSince || (!document.hidden && Date.now() - (state.lastAt || 0) < LISTEN_MS) }
   try { var saved = localStorage.getItem(KEY); if (saved && /^[0-9a-f]{32}$/.test(saved)) state.id = saved } catch (e) { /* storage blocked: memory only */ }
+  auto.armed = !state.id
   // The visitor's email: asked before the first message, kept only in this browser (localStorage, try/catch: it works without it) and sent ONCE,
   // with the first message of a conversation. Someone who types it and closes the chat sends us nothing.
   var EMAIL_LS = 'lco_email_v1'
@@ -598,7 +601,7 @@
     // The server never sends the first set: the widget offers the rooms itself, but only for a NEW conversation (a returning visitor sees the thread instead).
     if (!state.id) renderChips(q, [{ label: 'Kitchen', value: 'room:kitchen' }, { label: 'Vanity', value: 'room:vanity' }, { label: 'Closet', value: 'room:closet' }, { label: 'Not sure', value: 'room:unsure' }])
   }
-  function resetLog() { state.seenRow = null; state.seenLabel = null; setTimeout(applyGate, 0); hideTyping(); state.maxUs = 0; state.seenSent = 0; state.needEmail = false; state.emailCard = null; if (mailBar) mailBar.editing = false; clearChips(); hotUpload(false); state.owedSince = 0; state.ackSeen = false; clearTimeout(state.emailTimer); state.emailAsked = false; state.sentOnce = false; log.textContent = ''; state.day = ''; greet(); if (photoB) setPhoto() }
+  function resetLog() { auto.armed = !state.id; auto.upto = 0; auto.wait = false; state.lastAt = 0; state.seenRow = null; state.seenLabel = null; setTimeout(applyGate, 0); hideTyping(); state.maxUs = 0; state.seenSent = 0; state.needEmail = false; state.emailCard = null; if (mailBar) mailBar.editing = false; clearChips(); hotUpload(false); state.owedSince = 0; state.ackSeen = false; clearTimeout(state.emailTimer); state.emailAsked = false; state.sentOnce = false; log.textContent = ''; state.day = ''; greet(); if (photoB) setPhoto() }
   function setPhoto() { photoB.setAttribute('aria-disabled', state.id ? 'false' : 'true'); photoB.title = state.id ? 'Add a photo, plan or document' : 'Send a message first, then add files' }
   // Quick replies: optional `chips: [{label, value, swatch?}]` on OUR lines. Shown only under the LAST 'us' line; any newer line or a tap removes them.
   function clearChips() { if (state.chipsEl && state.chipsEl.parentNode) state.chipsEl.parentNode.removeChild(state.chipsEl); state.chipsEl = null; state.peekClose = null }
@@ -677,6 +680,8 @@
       return
     }
     var at = m.at || m.ts || m.time || m.created_at || m.created
+    var pop = from === 'us' && auto.armed && !state.open && m.seq > auto.upto
+    state.lastAt = Math.max(state.lastAt || 0, toDate(at).getTime())
     state.last = Math.max(state.last, m.seq)
     if (from === 'us') state.maxUs = Math.max(state.maxUs || 0, m.seq)
     // A scripted reply (the guided start's next question, with chips) that the server wrote the same second as the tap: the typing line shows for a moment first, so it reads like a
@@ -691,13 +696,13 @@
       // 1.2 to 3 s for any of our lines (owner 2026-11-18), the same length-and-jitter rule
       var wait = scripted ? Math.max(1200, Math.min(3000, 1150 + String(m.text || '').length * 14 + Math.round(Math.random() * 450 - 150))) : 0
       if (scripted && !state.typing) showTyping(T.typingUs)
-      state.drawQ = (state.drawQ || Promise.resolve()).then(function () { return new Promise(function (ok) { setTimeout(ok, wait) }) }).then(function () { drawMsg(m, from, at) })
+      state.drawQ = (state.drawQ || Promise.resolve()).then(function () { return new Promise(function (ok) { setTimeout(ok, wait) }) }).then(function () { drawMsg(m, from, at, pop) })
       var mine = state.drawQ; mine.then(function () { if (state.drawQ === mine) state.drawQ = null })
       return
     }
-    drawMsg(m, from, at)
+    drawMsg(m, from, at, pop)
   }
-  function drawMsg(m, from, at) {
+  function drawMsg(m, from, at, pop) {
     clearChips(); hotUpload(false)
     if (from === 'us' && m.holding !== true) { hideTyping(); state.owedSince = 0 }
     daySep(toDate(at))
@@ -708,6 +713,19 @@
     state.lastFrom = from
     if (from === 'us') { if (Array.isArray(m.chips) && m.chips.length) renderChips(r, m.chips); if (m.upload === true) hotUpload(true); if (m.link) renderGuide(r, m.link) }
     if (nearEnd) scrollDown()
+    if (pop) autoOpen(m.seq)
+  }
+  function modalUp() { return !!bfp || !!(cat && !cat.hidden && !catBar) }
+  function autoOpen(seq) {
+    auto.upto = Math.max(auto.upto, seq || 0)
+    if (state.open) return
+    if (modalUp()) { auto.wait = true; return }
+    open(true)
+  }
+  function autoResume() {
+    if (!auto.wait) return
+    auto.wait = false
+    setTimeout(function () { if (!state.open && !modalUp()) open(true) }, 400)
   }
   // GET visit/messages carries read_seq = the highest VISITOR seq our side has read (the system picked it up, or a person did). Under that line a small 'Seen'.
   function applyRead(n) {
@@ -814,7 +832,8 @@
     var fresh = (j.messages || []).length
     var usBefore = state.maxUs || 0
     ;(j.messages || []).forEach(addMsg)
-    if (!state.open && (state.maxUs || 0) > usBefore) setUnread(true)
+    if (!state.open && auto.armed && (state.maxUs || 0) > usBefore) setUnread(true)
+    auto.armed = true; auto.probe = false
     if (j.need_email === true && state.emailMode !== 'off') emailCard(true)   // this conversation has no email yet (begun before the step): ask in the thread, under its lines
     applyRead(j.read_seq)
     // the real step while a reply is owed (server `working`: reading, checking your sizes, drawing, rendering the 3D view …; owner 2026-10-24, T-261024-11) is the typing line's words
@@ -849,8 +868,8 @@
       gotAny = true
       if (ev === 'chat' && data) { try { applyAnswer(JSON.parse(data)) } catch (e) { /* one bad block: the next one carries the state again */ } }
       else if (ev === 'end') ended = data
-      // the answer is in and the panel is closed (dot shown): stop until it opens, as the poll did
-      if (!state.open && !state.owedSince) { done = true; liveStop() }
+      // nothing owed and the conversation quiet (or the tab hidden): stop until it opens, as the poll does
+      if (!listening()) { done = true; liveStop() }
     }
     fetch(API + 'stream?after=' + state.last, { headers: headers({ accept: 'text/event-stream', 'last-event-id': String(state.last) }), cache: 'no-store', signal: ctl.signal }).then(function (r) {
       if (r.status === 404 || r.status === 400) {
@@ -886,8 +905,8 @@
   function poll() {
     clearTimeout(state.timer)
     if (!state.id) { liveStop(); return }
-    // panel open: always; panel closed or tab hidden: only while a reply is owed, slower, so the answer still arrives (and shows a dot)
-    if ((!state.open || document.hidden) && !state.owedSince) { liveStop(); return }
+    // panel open: always; panel closed: while a reply is owed, or on a visible tab for 30 minutes after the newest line, so a new reply still arrives and opens the box (#6437)
+    if (!listening() && !auto.probe) { liveStop(); return }
     if (liveOpen()) return
     fetch(API + 'messages?after=' + state.last + (state.longPoll ? '&wait=25' : ''), { headers: headers(), cache: 'no-store' }).then(function (r) {
       if (r.status === 404 || r.status === 400) { forget(); return null }
@@ -898,7 +917,7 @@
     }).then(function (j) {
       if (!j) return
       applyAnswer(j)
-      if (!state.open && !state.owedSince) return   // the answer is in (dot shown): stop until the panel opens
+      if (!listening()) return
       state.timer = setTimeout(poll, nextDelay())
     }).catch(function () { state.timer = setTimeout(poll, 15000) })
   }
@@ -998,7 +1017,7 @@
         var g = j.email_gate
         state.longPoll = j.long_poll === true   // the server holds GET visit/messages?wait=25 until a new line or state change
         var hadStream = state.stream; state.stream = j.stream === true   // GET visit/stream is served: the chat is pushed (the poll only when it is not)
-        if (state.stream && !hadStream && state.id && (state.open || state.owedSince)) poll()
+        if (state.stream && !hadStream && state.id && listening()) poll()
         if (j.limits && typeof j.limits.accept === 'string' && j.limits.accept) { upAccept = j.limits.accept; upMax = Number(j.limits.file_bytes) || upMax; if (photoIn) photoIn.accept = upAccept }
         if (g === 'first' || g === 'after_chip' || g === 'off') state.emailMode = g
         else if (j.email_required === false) state.emailMode = 'off'
@@ -1198,6 +1217,7 @@
     if (!bfp) return
     var n = bfp; bfp = null; if (n.parentNode) n.parentNode.removeChild(n)
     if (bfpFrom && bfpFrom.focus && document.contains(bfpFrom)) { try { bfpFrom.focus() } catch (e) { /* ignore */ } }
+    autoResume()
   }
   function bfPopShow() {
     if (bfp || Date.now() > BF_POP_END || isContactPage() || bfpGone()) return
@@ -1361,7 +1381,7 @@
     })
   }
 
-  function catClose() { if (!cat || cat.hidden) return; cat.hidden = true; sheetCheck(); if (!catBar && catFrom && catFrom.focus) { try { catFrom.focus() } catch (e) { /* ignore */ } } }
+  function catClose() { if (!cat || cat.hidden) return; cat.hidden = true; sheetCheck(); if (!catBar && catFrom && catFrom.focus) { try { catFrom.focus() } catch (e) { /* ignore */ } } autoResume() }
   function catShow() {
     try { if (localStorage.getItem(CAT_KEY)) return } catch (e) { return }   // storage blocked: never nag
     if (state.open || cat || bfp || bfpShownHere) return   // never over, or right after, the Black Friday popup; it comes on a later page
@@ -1483,7 +1503,7 @@
       .then(function (r) { return r.json().catch(function () { return {} }).then(function (j) { return { s: r.status, j: j } }) })
       .then(function (x) {
         if (x.s === 200 && x.j && x.j.ok && /^[0-9a-f]{32}$/.test(String(x.j.conversation || ''))) {
-          state.id = x.j.conversation; state.last = 0; state.seen = {}; state.lastFrom = ''; state.maxUs = 0; state.seenSent = 0; remember()
+          state.id = x.j.conversation; state.last = 0; state.seen = {}; state.lastFrom = ''; state.maxUs = 0; state.seenSent = 0; auto.armed = false; auto.upto = 0; remember()
           clearChips(); setPhoto(); applyGate(); open(); return
         }
         if (x.s === 429) return   // slow down: leave everything as it is
@@ -1569,15 +1589,15 @@
     if (window.MutationObserver) new MutationObserver(sheetCheck).observe(document.body, { childList: true })   // the popup and the welcome card are added to / removed from body
     try { window.matchMedia(SHEET_MQ).addEventListener('change', sheetCheck) } catch (e) { /* old Safari: the next open checks again */ }
   }
-  function open() {
-    catClose(); bfPopClose()
+  function open(quiet) {
+    if (quiet !== true) { catClose(); bfPopClose() } else if (catBar) catClose()
     state.open = true; panel.hidden = false; showBtn(); setUnread(false); btn.setAttribute('aria-expanded', 'true'); btn.classList.add('open'); checkOnline(); state.stick = true; fitViewport()
     if (state.id) poll()   // only re-reads a conversation this browser already has
-    if (lastPtr !== 'touch') setTimeout(function () { var f = picking() && routeBox.querySelector('.lcoroute-b'); (f || (panel.classList.contains('gating') ? gateIn : ta)).focus() }, 0)
+    if (quiet !== true && lastPtr !== 'touch') setTimeout(function () { var f = picking() && routeBox.querySelector('.lcoroute-b'); (f || (panel.classList.contains('gating') ? gateIn : ta)).focus() }, 0)
     maybeSeen()
   }
   function close() {
-    state.open = false; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('open'); clearTimeout(state.timer); if (state.owedSince) state.timer = setTimeout(poll, nextDelay()); else liveStop()
+    state.open = false; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('open'); clearTimeout(state.timer); if (listening()) state.timer = setTimeout(poll, nextDelay()); else liveStop()
     panel.classList.remove('lcochat-vv', 'lcochat-kb'); scrollLock('chat', false); fitBtn()   // the page is back where it was before lastY / closedAt are read
     lastY = Math.max(0, window.scrollY || 0); closedAt = Date.now()   // the phone keyboard closing moves the page: not a scroll by the visitor
     if (lastPtr !== 'touch') btn.focus()
@@ -1660,6 +1680,7 @@
     resumeFromLink()
     window.addEventListener('hashchange', resumeFromLink)   // the link pasted into a tab that is already on the site
     greet(); applyMode()
+    if (state.id) { auto.probe = true; checkOnline(); state.timer = setTimeout(poll, 1200) }
     annShow(); fsShow(); memberOffer(); catArm(); bandShow(); bfPopArm()
 
     btn.addEventListener('click', function () { if (state.open) close(); else open() })
@@ -1685,7 +1706,7 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
     })
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && state.id && (state.open || state.owedSince)) { poll(); maybeSeen() } })
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && state.id && listening()) { poll(); maybeSeen() } })
     if (window.visualViewport) { window.visualViewport.addEventListener('resize', vvQueue); window.visualViewport.addEventListener('scroll', vvQueue) }
     window.addEventListener('resize', vvQueue)
     // iOS can be late (or silent) with the resize when the keyboard comes and goes: measure again on focus changes inside the panel, and once more after the animation.
