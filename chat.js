@@ -62,7 +62,8 @@
   var ANN_KEY = 'lco_ann_v2'      // the top bar was closed (a new announcement = a new key: v2 = the free-month offer, 2026-10-25, so a visitor who closed v1 still sees it)
   var MEMBER_GAP_DAYS = 15
   var KEY = 'lco_visit_v1'
-  var MAX_TEXT = 1200, MAX_PHOTO = 5 * 1024 * 1024
+  var MAX_TEXT = 1200, MAX_PHOTO = 5 * 1024 * 1024, OLD_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic'
+  var upAccept = OLD_ACCEPT, upMax = MAX_PHOTO
 
   var state = { id: null, last: 0, open: false, busy: false, timer: 0, idleSince: Date.now(), seen: {}, files: [], closed: false, lastFrom: '', typing: null, typingTimer: 0, emailAsked: false, emailTimer: 0, sentOnce: false, day: '', owedSince: 0, ackSeen: false, still: null, chipsEl: null, route: '', mode: '', humanTyping: false, email: '', emailMode: 'first', maxUs: 0, seenSent: 0, needEmail: false, emailCard: null }
   try { var saved = localStorage.getItem(KEY); if (saved && /^[0-9a-f]{32}$/.test(saved)) state.id = saved } catch (e) { /* storage blocked: memory only */ }
@@ -216,6 +217,9 @@
     '.lcochat-fi{flex:0 0 40px;height:40px;border-radius:8px;background:#b3261e;color:#fff;font:700 12px/40px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}',
     '.lcochat-fn{display:block;font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}',
     '.lcochat-file small{display:block;margin-top:2px;font-size:12px;opacity:.75}',
+    '.lcochat-fi.doc{background:#0e2740}',
+    '.lcochat-r.you .lcochat-file{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}',
+    '.lcochat-r.you .lcochat-img{border-color:rgba(255,255,255,.28)}',
     // suggestion chips: 48 px tall, 8 px apart, whole chip is the button
     '.lcochat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-width:100%}',
     '.lcochat-guide{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:40px;padding:8px 14px;border:1px solid #e7e5df;border-radius:20px;background:#fff;color:#0e2740;font-size:14px;text-decoration:none}',
@@ -532,6 +536,23 @@
       b.appendChild(a)
     })
   }
+  function fileSize(n) { n = Number(n) || 0; return !n ? '' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB' }
+  function fileBadge(name, type) { var x = (/\.([a-z0-9]{2,4})$/i.exec(String(name || '')) || [])[1]; return /pdf/i.test(String(type || '')) ? 'PDF' : x ? x.toUpperCase() : 'FILE' }
+  function fileChip(f) {
+    var nm = String(f && f.name || 'file'), c = el('div', 'lcochat-file'), b = fileBadge(nm, f && f.type)
+    c.appendChild(el('span', 'lcochat-fi' + (b === 'PDF' ? '' : ' doc'), b))
+    var t = el('span', ''); t.appendChild(el('span', 'lcochat-fn', nm)); var sz = fileSize(f && f.size); if (sz) t.appendChild(el('small', '', sz)); c.appendChild(t)
+    return c
+  }
+  function yourFiles(b, photos) {
+    var pics = photos.filter(function (p) { return p && OUR_FILE.test(String(p.url || '')) && /^image\//.test(String(p.type || '')) })
+    if (pics.length) {
+      var g = el('div', 'lcochat-pics' + (pics.length > 1 ? ' n2' : ''))
+      pics.forEach(function (p) { var im = el('img', 'lcochat-img'); im.alt = String(p.name || 'photo'); im.decoding = 'async'; im.src = p.url; g.appendChild(im) })
+      b.appendChild(g)
+    }
+    photos.filter(function (p) { return pics.indexOf(p) < 0 }).forEach(function (p) { b.appendChild(fileChip(p)) })
+  }
   function row(from, textNode, time, photos, human, name, files) {
     var r = el('div', 'lcochat-r ' + from)
     if (from === 'us') r.appendChild(avatar(true, !human))
@@ -542,7 +563,7 @@
     // a line that is only our file ("[File] Plan.png (398687 B)") shows the file, not that label
     if (textNode != null && !(ours && /^\[File\] /.test(String(textNode)))) b.appendChild(document.createTextNode(String(textNode)))
     if (ours) ourFiles(b, files)
-    if (from === 'you' && photos && photos.length) b.appendChild(el('small', '', 'Photo sent: ' + photos.map(function (p) { return String(p && p.name || 'photo') }).join(', ')))
+    if (from === 'you' && photos && photos.length) yourFiles(b, photos)
     c.appendChild(b)
     if (time) c.appendChild(el('span', 'lcochat-t', time))
     r.appendChild(c)
@@ -578,11 +599,11 @@
     if (!state.id) renderChips(q, [{ label: 'Kitchen', value: 'room:kitchen' }, { label: 'Vanity', value: 'room:vanity' }, { label: 'Closet', value: 'room:closet' }, { label: 'Not sure', value: 'room:unsure' }])
   }
   function resetLog() { state.seenRow = null; state.seenLabel = null; setTimeout(applyGate, 0); hideTyping(); state.maxUs = 0; state.seenSent = 0; state.needEmail = false; state.emailCard = null; if (mailBar) mailBar.editing = false; clearChips(); hotUpload(false); state.owedSince = 0; state.ackSeen = false; clearTimeout(state.emailTimer); state.emailAsked = false; state.sentOnce = false; log.textContent = ''; state.day = ''; greet(); if (photoB) setPhoto() }
-  function setPhoto() { photoB.setAttribute('aria-disabled', state.id ? 'false' : 'true'); photoB.title = state.id ? 'Add a photo' : 'Send a message first, then add photos' }
+  function setPhoto() { photoB.setAttribute('aria-disabled', state.id ? 'false' : 'true'); photoB.title = state.id ? 'Add a photo, plan or document' : 'Send a message first, then add files' }
   // Quick replies: optional `chips: [{label, value, swatch?}]` on OUR lines. Shown only under the LAST 'us' line; any newer line or a tap removes them.
   function clearChips() { if (state.chipsEl && state.chipsEl.parentNode) state.chipsEl.parentNode.removeChild(state.chipsEl); state.chipsEl = null; state.peekClose = null }
   function setChipsDisabled(on) { if (state.chipsEl) Array.prototype.forEach.call(state.chipsEl.querySelectorAll('button'), function (b) { b.disabled = !!on }) }
-  function hotUpload(on) { if (!photoB) return; photoB.classList.toggle('hot', !!on); if (on) photoB.title = 'Add a photo or sketch' }
+  function hotUpload(on) { if (!photoB) return; photoB.classList.toggle('hot', !!on); if (on) photoB.title = 'Add a photo, plan or sketch' }
   // The how-to-measure guide under our measure question (server field link: { label, url }; owner 2026-10-24, T-261024-13): a link button that stays, our own site only
   function renderGuide(r, link) {
     var url = String(link && link.url || ''), lbl = String(link && link.label || '').slice(0, 60)
@@ -933,27 +954,38 @@
   function paintChips() {
     chips.textContent = ''
     state.files.forEach(function (f, i) {
-      var c = el('button', 'lcochat-mini alt', 'Photo: ' + f.name + '  ×')
+      var c = el('button', 'lcochat-mini alt', f.name + (f.size ? ' · ' + fileSize(f.size) : '') + '  ×')
       c.type = 'button'
-      c.setAttribute('aria-label', 'Remove photo ' + f.name)
+      c.setAttribute('aria-label', 'Remove file ' + f.name)
       c.addEventListener('click', function () { state.files.splice(i, 1); paintChips() })
       chips.appendChild(c)
     })
   }
-  function pickPhoto() {
-    var f = photoIn.files && photoIn.files[0]
-    photoIn.value = ''
-    if (!f || !state.id) return
-    if (!/^image\//.test(f.type)) return showErr('Please choose a photo (JPEG, PNG, WebP or HEIC).')
-    if (f.size > MAX_PHOTO) return showErr('That photo is over 5 MB. Please choose a smaller one.')
-    if (state.files.length >= 3) return showErr('Three photos at most in one message.')
+  function allowed(f) {
+    var n = String(f.name || '').toLowerCase(), t = String(f.type || '').toLowerCase()
+    return upAccept.split(',').some(function (a) { a = a.trim().toLowerCase(); return a && (a.charAt(0) === '.' ? n.slice(-a.length) === a : a === t) })
+  }
+  function kindsText() { return upAccept === OLD_ACCEPT ? 'photos (JPEG, PNG, WebP or HEIC)' : 'photos, PDF, DWG / DXF drawings, Word, Excel or CSV files' }
+  function upload(f) {
     showErr('')
     fetch(API + 'file', { method: 'POST', headers: headers({ 'x-file-name': encodeURIComponent(f.name.slice(0, 80)), 'content-type': 'application/octet-stream' }), body: f, cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return {} }).then(function (j) { return { s: r.status, j: j } }) })
       .then(function (x) {
-        if (x.s === 200 && x.j.file_id) { state.files.push({ id: x.j.file_id, name: f.name.slice(0, 30) }); paintChips(); hotUpload(false); return }
-        showErr(x.s === 415 ? 'Only photos please (JPEG, PNG, WebP or HEIC).' : x.s === 429 ? 'Too many photos for now. Please try again later.' : 'That photo did not upload. Please try again.')
-      }).catch(function () { showErr('That photo did not upload. Please try again.') })
+        if (x.s === 200 && x.j.file_id) { state.files.push({ id: x.j.file_id, name: String(x.j.name || f.name).slice(0, 40), size: Number(x.j.size) || f.size }); paintChips(); hotUpload(false); return }
+        showErr(x.s === 415 ? ((x.j && x.j.message) || 'That file type is not accepted. Please send ' + kindsText() + '.') : x.s === 413 ? 'That file is too big (' + Math.round(upMax / 1048576) + ' MB at most).' : x.s === 429 ? 'Too many files for now. Please try again later.' : 'That file did not upload. Please try again.')
+      }).catch(function () { showErr('That file did not upload. Please try again.') })
+  }
+  function pickPhoto() {
+    var list = Array.prototype.slice.call(photoIn.files || [])
+    photoIn.value = ''
+    if (!list.length || !state.id) return
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i]
+      if (!allowed(f)) return showErr(f.name + ': that file type is not accepted. Please send ' + kindsText() + '. Programs and zip files are not accepted.')
+      if (f.size > upMax) return showErr(f.name + ' is over ' + Math.round(upMax / 1048576) + ' MB. Please choose a smaller one.')
+    }
+    if (state.files.length + list.length > 3) return showErr('Three files at most in one message.')
+    list.forEach(upload)
   }
 
   // 'Online' only while the server says chat is on (GET visit/config -> { enabled }, the same switch that makes every send answer 503).
@@ -967,6 +999,7 @@
         state.longPoll = j.long_poll === true   // the server holds GET visit/messages?wait=25 until a new line or state change
         var hadStream = state.stream; state.stream = j.stream === true   // GET visit/stream is served: the chat is pushed (the poll only when it is not)
         if (state.stream && !hadStream && state.id && (state.open || state.owedSince)) poll()
+        if (j.limits && typeof j.limits.accept === 'string' && j.limits.accept) { upAccept = j.limits.accept; upMax = Number(j.limits.file_bytes) || upMax; if (photoIn) photoIn.accept = upAccept }
         if (g === 'first' || g === 'after_chip' || g === 'off') state.emailMode = g
         else if (j.email_required === false) state.emailMode = 'off'
         else if (j.email_required === true) state.emailMode = 'first'
@@ -1594,9 +1627,9 @@
     var box = el('div', 'lcochat-box'), pi = el('div', 'lcochat-pi')
     chips = el('div', 'lcochat-tools')
     var rw = el('div', 'lcochat-row')
-    photoIn = el('input'); photoIn.type = 'file'; photoIn.accept = 'image/jpeg,image/png,image/webp,image/heic'; photoIn.hidden = true
-    photoB = el('button', 'lcochat-ic'); photoB.type = 'button'; photoB.setAttribute('aria-label', 'Add a photo'); setPhoto()
-    photoB.appendChild(svg('M21 19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3l2-2h4l2 2h3a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'))
+    photoIn = el('input'); photoIn.type = 'file'; photoIn.accept = upAccept; photoIn.multiple = true; photoIn.hidden = true
+    photoB = el('button', 'lcochat-ic'); photoB.type = 'button'; photoB.setAttribute('aria-label', 'Add a photo, plan or document'); setPhoto()
+    photoB.appendChild(svg('M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48'))
     photoB.addEventListener('click', function () { if (state.id) photoIn.click() })
     ta = el('textarea'); ta.rows = 1; ta.maxLength = MAX_TEXT; ta.placeholder = 'Type your message'; ta.setAttribute('aria-label', 'Your message')
     sendB = el('button', 'lcochat-send'); sendB.type = 'button'; sendB.setAttribute('aria-label', 'Send'); sendB.setAttribute('data-track', 'chat-send')

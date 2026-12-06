@@ -8,6 +8,8 @@
 // 3. honest states (stubbed server state, no page timers): no typing dots after sending until the server says typing: true;
 //    "Seen" from read_seq; a holding line is drawn and the answer stays owed; with the panel closed the page keeps asking while
 //    a reply is owed and shows an unread dot (label says so); opening clears it.
+// 4e. the visitor's own files (local-cabinets-ops #6436): a paperclip that picks what the server's config accepts; a program is refused before upload; a PDF he sent is
+//    a file chip with its name and size, his own photo a thumbnail from its signed link.
 // Serves the repo root itself without --base. Exits 1 on any failed check.
 import { spawn } from 'node:child_process'
 import http from 'node:http'
@@ -41,10 +43,12 @@ function serve() {
 // canned API answers (the page only needs ok shapes)
 // `api` is the scripted server state the test moves through (section 3)
 const api = { typing: false, read: 0, lines: [], posts: [] }
+const ACCEPT = '.jpg,.jpeg,.png,.webp,.heic,.pdf,.dwg,.dxf,.doc,.docx,.xlsx,.csv,image/jpeg,image/png,image/webp,image/heic,application/pdf'
 function stub(url, method) {
   const u = new URL(url)
   const p = u.pathname.replace('/design/api/visit/', '')
-  if (p === 'config') return { enabled: true, email_gate: 'off' }
+  if (p === 'config') return { enabled: true, email_gate: 'off', limits: { text: 1200, file_bytes: 25 * 1048576, files_per_message: 3, accept: ACCEPT } }
+  if (p === 'file' && method === 'POST') return { file_id: 'f-up-1', name: 'Kitchen plan.pdf', type: 'application/pdf', size: 1843200 }
   if (p === 'message' && method === 'POST') return { ok: true, conversation: VISIT, seq: 1, mode: 'ai' }
   if (p.startsWith('messages')) {
     const after = Number(u.searchParams.get('after') || 0)
@@ -268,6 +272,24 @@ async function main() {
       const last = api.posts[api.posts.length - 1]
       log(api.posts.length === n0 + 1 && !!last && last.chip === 'finish:floral-espresso' && last.text === 'Floral Espresso' && !(await ev(`!!document.getElementsByClassName('lcochat-qkp')[0]`)),
         vp.name, '"Choose Floral Espresso" picks it like the chip (one post, its chip value) and closes the card', `(${JSON.stringify(last)})`)
+      // 4e. the visitor's own files (#6436)
+      const clip = await ev(`(() => { const i = document.querySelector('.lcochat-panel input[type=file]'), b = document.querySelector('.lcochat-panel .lcochat-ic'); return { accept: i.accept, multiple: i.multiple, label: b.getAttribute('aria-label'), clip: b.querySelector('path').getAttribute('d').startsWith('M21.44 11.05') } })()`)
+      log(clip.accept === ACCEPT && clip.multiple && clip.clip && /photo, plan or document/.test(clip.label), vp.name, 'the attach button is a paperclip and picks what the server accepts', `(${JSON.stringify(clip)})`)
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lco-chatfile-')), exe = path.join(tmp, 'setup.exe'), pdf = path.join(tmp, 'Kitchen plan.pdf')
+      fs.writeFileSync(exe, 'MZ fake'); fs.writeFileSync(pdf, '%PDF-1.7 fake')
+      const { root } = await send('DOM.getDocument', { depth: -1, pierce: true })
+      const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.lcochat-panel input[type=file]' })
+      await send('DOM.setFileInputFiles', { nodeId, files: [exe] }); await sleep(500)
+      const errExe = await ev(`(() => { const e = document.querySelector('.lcochat-err'); return e && !e.hidden ? e.textContent : '' })()`)
+      log(/setup\.exe: that file type is not accepted/.test(errExe) && /zip files are not accepted/.test(errExe), vp.name, 'a program is refused before upload, with a clear message', `(${errExe})`)
+      await send('DOM.setFileInputFiles', { nodeId, files: [pdf] }); await sleep(900)
+      const chip = await ev(`[...document.querySelectorAll('.lcochat-panel .lcochat-tools .lcochat-mini')].map((c) => c.textContent).join('|')`)
+      log(/Kitchen plan\.pdf · 1\.8 MB/.test(chip), vp.name, 'an accepted PDF uploads and waits in the composer as a chip with its name and size', `(${chip})`)
+      api.lines.push({ seq: 11, from: 'you', text: '(sent 2 files)', photos: [{ name: 'Kitchen plan.pdf', type: 'application/pdf', size: 1843200 }, { name: 'range wall.jpg', type: 'image/jpeg', size: 120000, url: '/design/api/visit/file/own-img-1?s=abcd0123' }], at: new Date().toISOString() })
+      await sleep(5000)
+      const mine = await ev(`(() => { const r = [...document.querySelectorAll('.lcochat-r.you')].pop(); const f = r && r.querySelector('.lcochat-file'), im = r && r.querySelector('img.lcochat-img'); return { file: f ? f.textContent : '', img: im ? im.getAttribute('src') : '', loaded: !!(im && im.complete && im.naturalWidth > 0), sent: r ? r.textContent.includes('Photo sent') : true } })()`)
+      log(mine.file === 'PDFKitchen plan.pdf1.8 MB' && mine.img === '/design/api/visit/file/own-img-1?s=abcd0123' && mine.loaded && !mine.sent, vp.name, 'his sent PDF is a file chip with name and size; his photo is a thumbnail', `(${JSON.stringify(mine)})`)
+      fs.rmSync(tmp, { recursive: true, force: true })
       await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(300)
     }
     // 5. a first visit (owner 2026-10-24, T-261024-23: "I don't see the first open up banner ever"; "a welcome banner on first visit and a top announcement bar"):
