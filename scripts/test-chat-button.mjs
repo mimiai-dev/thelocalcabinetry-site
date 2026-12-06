@@ -7,7 +7,11 @@
 //    scroll up (shown), page end (shown); while the chat is open it is never hidden.
 // 3. honest states (stubbed server state, no page timers): no typing dots after sending until the server says typing: true;
 //    "Seen" from read_seq; a holding line is drawn and the answer stays owed; with the panel closed the page keeps asking while
-//    a reply is owed and shows an unread dot (label says so); opening clears it.
+//    a reply is owed, and the answer opens the panel by itself without moving the focus (推翻 the unread-dot-only rule, local-cabinets-ops #6437).
+// 3b. (#6437) page-load history never opens the box, the visitor's own line never does, a new reply of ours does once; closed again with nothing new it stays
+//    closed; the AI 5% popup is never pushed aside: the box opens after it is closed.
+// 4e. the visitor's own files (local-cabinets-ops #6436): a paperclip that picks what the server's config accepts; a program is refused before upload; a PDF he sent is
+//    a file chip with its name and size, his own photo a thumbnail from its signed link.
 // Serves the repo root itself without --base. Exits 1 on any failed check.
 import { spawn } from 'node:child_process'
 import http from 'node:http'
@@ -41,10 +45,12 @@ function serve() {
 // canned API answers (the page only needs ok shapes)
 // `api` is the scripted server state the test moves through (section 3)
 const api = { typing: false, read: 0, lines: [], posts: [] }
+const ACCEPT = '.jpg,.jpeg,.png,.webp,.heic,.pdf,.dwg,.dxf,.doc,.docx,.xlsx,.csv,image/jpeg,image/png,image/webp,image/heic,application/pdf'
 function stub(url, method) {
   const u = new URL(url)
   const p = u.pathname.replace('/design/api/visit/', '')
-  if (p === 'config') return { enabled: true, email_gate: 'off' }
+  if (p === 'config') return { enabled: true, email_gate: 'off', limits: { text: 1200, file_bytes: 25 * 1048576, files_per_message: 3, accept: ACCEPT } }
+  if (p === 'file' && method === 'POST') return { file_id: 'f-up-1', name: 'Kitchen plan.pdf', type: 'application/pdf', size: 1843200 }
   if (p === 'message' && method === 'POST') return { ok: true, conversation: VISIT, seq: 1, mode: 'ai' }
   if (p.startsWith('messages')) {
     const after = Number(u.searchParams.get('after') || 0)
@@ -87,7 +93,7 @@ async function main() {
     await send('Page.enable'); await send('Runtime.enable')
     await send('Fetch.enable', { patterns: [{ urlPattern: '*/design/api/visit/*' }] })
     // the catalog popup and the Black Friday popup (scripts/test-lead-forms.mjs tests it) never appear during the test
-    const preset = await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('lco_welcome_v1', '1'); localStorage.setItem('lco_ann_v1', '1'); localStorage.setItem('lco_bfpop26_off', 'never'); const t = new Date(), p = (n) => (n < 10 ? '0' : '') + n; localStorage.setItem('lco_aipop2_off', t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate())) } catch (e) {}` })
+    const preset = await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('lco_welcome_v1', '1'); localStorage.setItem('lco_ann_v1', '1'); localStorage.setItem('lco_bfpop26_off', 'never'); const t = new Date(), p = (n) => (n < 10 ? '0' : '') + n; if (!sessionStorage.getItem('lco_test_aipop')) localStorage.setItem('lco_aipop2_off', t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate())) } catch (e) {}` })
 
     const btnState = `(() => { const b = document.querySelector('button[data-lco-chat]'); const r = b.getBoundingClientRect(); return { hide: b.classList.contains('lcochat-hide'), sm: b.classList.contains('lcochat-sm'), open: b.getAttribute('aria-expanded') === 'true', x: r.x + r.width / 2, y: r.y + r.height / 2, w: Math.round(b.offsetWidth), end: innerHeight + scrollY >= document.documentElement.scrollHeight - 4 } })()`
     for (const vp of [{ name: '390', width: 390, height: 844, dpr: 2, mobile: true, touch: true }, { name: '1280', width: 1280, height: 900, dpr: 1, mobile: false, touch: false }]) {
@@ -108,6 +114,7 @@ async function main() {
         return out
       }
       const clickSel = async (sel) => { const r = await ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`); if (r) await tap(r.x, r.y); return !!r }
+      const until = async (expr, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await ev(expr)) return true; await sleep(250) } return false }
 
       // 1. fresh visitor: one tap opens the choice
       await send('Runtime.evaluate', { expression: `try { localStorage.removeItem('lco_visit_v1') } catch (e) {}` })
@@ -176,12 +183,9 @@ async function main() {
       await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(400)
       api.typing = false
       api.lines.push({ seq: 3, from: 'us', text: 'Yes, we ship to Ohio from our Ohio warehouse.', at: new Date().toISOString() })
-      await sleep(6500)
-      const un = await ev(`(() => { const b = document.querySelector('button[data-lco-chat]'); return { dot: !!b.querySelector('.lcochat-unread'), label: b.getAttribute('aria-label') } })()`)
-      log(un.dot && /new message|新消息/.test(un.label), vp.name, 'panel closed: the owed answer still arrives, unread dot + label', `(${un.label})`)
-      s = await ev(btnState); await tap(s.x, s.y); await sleep(600)
-      const after = await ev(`(() => { const b = document.querySelector('button[data-lco-chat]'); return { dot: !!b.querySelector('.lcochat-unread'), dots: !!document.querySelector('.lcochat-typing'), answer: document.querySelector('.lcochat-log').textContent.includes('Ohio warehouse') } })()`)
-      log(!after.dot && !after.dots && after.answer, vp.name, 'opening shows the answer, clears the dot, no dots left')
+      await until(`document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded') === 'true' && document.querySelector('.lcochat-log').textContent.includes('Ohio warehouse')`, 15000)
+      const after = await ev(`(() => { const b = document.querySelector('button[data-lco-chat]'); return { open: b.getAttribute('aria-expanded') === 'true', dot: !!b.querySelector('.lcochat-unread'), dots: !!document.querySelector('.lcochat-typing'), answer: document.querySelector('.lcochat-log').textContent.includes('Ohio warehouse'), typing: document.activeElement && document.activeElement.tagName === 'TEXTAREA' } })()`)
+      log(after.open && !after.dot && !after.dots && after.answer && !after.typing, vp.name, 'panel closed: the owed answer arrives and opens the box by itself, focus not moved into the box', `(${JSON.stringify(after)})`)
       // 4a. the real step while a reply is owed: the typing line says it, and follows it (owner 2026-10-24, T-261024-11)
       api.working = { step: 'checking', text: 'Checking your sizes…' }; await sleep(7000)   // the poll has backed off after the quiet stretch above
       const cap = `(document.querySelector('.lcochat-typing .lcochat-tcap') || {}).textContent || ''`
@@ -268,7 +272,52 @@ async function main() {
       const last = api.posts[api.posts.length - 1]
       log(api.posts.length === n0 + 1 && !!last && last.chip === 'finish:floral-espresso' && last.text === 'Floral Espresso' && !(await ev(`!!document.getElementsByClassName('lcochat-qkp')[0]`)),
         vp.name, '"Choose Floral Espresso" picks it like the chip (one post, its chip value) and closes the card', `(${JSON.stringify(last)})`)
+      // 4e. the visitor's own files (#6436)
+      const clip = await ev(`(() => { const i = document.querySelector('.lcochat-panel input[type=file]'), b = document.querySelector('.lcochat-panel .lcochat-ic'); return { accept: i.accept, multiple: i.multiple, label: b.getAttribute('aria-label'), clip: b.querySelector('path').getAttribute('d').startsWith('M21.44 11.05') } })()`)
+      log(clip.accept === ACCEPT && clip.multiple && clip.clip && /photo, plan or document/.test(clip.label), vp.name, 'the attach button is a paperclip and picks what the server accepts', `(${JSON.stringify(clip)})`)
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lco-chatfile-')), exe = path.join(tmp, 'setup.exe'), pdf = path.join(tmp, 'Kitchen plan.pdf')
+      fs.writeFileSync(exe, 'MZ fake'); fs.writeFileSync(pdf, '%PDF-1.7 fake')
+      const { root } = await send('DOM.getDocument', { depth: -1, pierce: true })
+      const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.lcochat-panel input[type=file]' })
+      await send('DOM.setFileInputFiles', { nodeId, files: [exe] }); await sleep(500)
+      const errExe = await ev(`(() => { const e = document.querySelector('.lcochat-err'); return e && !e.hidden ? e.textContent : '' })()`)
+      log(/setup\.exe: that file type is not accepted/.test(errExe) && /zip files are not accepted/.test(errExe), vp.name, 'a program is refused before upload, with a clear message', `(${errExe})`)
+      await send('DOM.setFileInputFiles', { nodeId, files: [pdf] }); await sleep(900)
+      const chip = await ev(`[...document.querySelectorAll('.lcochat-panel .lcochat-tools .lcochat-mini')].map((c) => c.textContent).join('|')`)
+      log(/Kitchen plan\.pdf · 1\.8 MB/.test(chip), vp.name, 'an accepted PDF uploads and waits in the composer as a chip with its name and size', `(${chip})`)
+      api.lines.push({ seq: 11, from: 'you', text: '(sent 2 files)', photos: [{ name: 'Kitchen plan.pdf', type: 'application/pdf', size: 1843200 }, { name: 'range wall.jpg', type: 'image/jpeg', size: 120000, url: '/design/api/visit/file/own-img-1?s=abcd0123' }], at: new Date().toISOString() })
+      await sleep(5000)
+      const mine = await ev(`(() => { const r = [...document.querySelectorAll('.lcochat-r.you')].pop(); const f = r && r.querySelector('.lcochat-file'), im = r && r.querySelector('img.lcochat-img'); return { file: f ? f.textContent : '', img: im ? im.getAttribute('src') : '', loaded: !!(im && im.complete && im.naturalWidth > 0), sent: r ? r.textContent.includes('Photo sent') : true } })()`)
+      log(mine.file === 'PDFKitchen plan.pdf1.8 MB' && mine.img === '/design/api/visit/file/own-img-1?s=abcd0123' && mine.loaded && !mine.sent, vp.name, 'his sent PDF is a file chip with name and size; his photo is a thumbnail', `(${JSON.stringify(mine)})`)
+      fs.rmSync(tmp, { recursive: true, force: true })
       await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(300)
+
+      // 3b. (#6437)
+      const isOpen = `document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded') === 'true'`
+      const now = () => new Date().toISOString()
+      Object.assign(api, { typing: false, read: 0, working: null, lines: [{ seq: 1, from: 'you', text: 'Hi, a 10 ft kitchen wall', at: now() }, { seq: 2, from: 'us', text: 'Thanks! What is the ceiling height?', at: now() }] })
+      await send('Page.navigate', { url: base + PAGE }); await sleep(6000)
+      log(!(await ev(isOpen)) && (await ev(`document.querySelector('.lcochat-log').textContent.includes('ceiling height')`)), vp.name, 'page load: the history is read but the box stays closed')
+      api.lines.push({ seq: 3, from: 'you', text: 'Typed in another tab', at: now() }); await sleep(6000)
+      log(!(await ev(isOpen)), vp.name, 'the visitor\'s own new line never opens the box')
+      api.lines.push({ seq: 4, from: 'us', text: 'Got it, 8 ft ceilings work with 42 in uppers.', at: now() }); await until(isOpen, 15000)
+      log((await ev(isOpen)) && (await ev(`document.activeElement.tagName !== 'TEXTAREA' && document.querySelector('.lcochat-log').textContent.includes('42 in uppers')`)), vp.name, 'a new reply of ours opens the box by itself and shows it, no focus in the box')
+      await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(7000)
+      log(!(await ev(isOpen)), vp.name, 'closed again with nothing new: it stays closed')
+      api.lines.push({ seq: 5, from: 'us', text: 'One more thing: do you want crown molding?', at: now() }); await until(isOpen, 15000)
+      log(await ev(isOpen), vp.name, 'the next new reply opens it once more')
+      await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(300)
+      await ev(`sessionStorage.setItem('lco_test_aipop', '1'); localStorage.removeItem('lco_aipop2_off'); true`)
+      await send('Page.navigate', { url: base + PAGE }); await sleep(7000)
+      const popUp = `!!document.querySelector('.lcobf-ai')`
+      if (await ev(popUp)) {
+        api.lines.push({ seq: 6, from: 'us', text: 'Here is the layout idea.', at: now() }); await sleep(7000)
+        log(!(await ev(isOpen)) && (await ev(popUp)), vp.name, 'the AI 5% popup is up: the box waits, the popup stays')
+        await clickSel('.lcobf-ai .lcobf-x'); await until(isOpen, 5000)
+        log((await ev(isOpen)) && !(await ev(popUp)), vp.name, 'the popup closed: the box opens with the reply')
+        await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(300)
+      } else log(false, vp.name, 'the AI 5% popup did not show for the wait test')
+      await ev(`sessionStorage.removeItem('lco_test_aipop'); (() => { const t = new Date(), p = (n) => (n < 10 ? '0' : '') + n; localStorage.setItem('lco_aipop2_off', t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate())) })(); true`)
     }
     // 5. a first visit (owner 2026-10-24, T-261024-23: "I don't see the first open up banner ever"; "a welcome banner on first visit and a top announcement bar"):
     //    the top bar on the page, closable for good; the welcome card ~5 s in at 1280 (its "Design my room" opens the chat), once per browser
