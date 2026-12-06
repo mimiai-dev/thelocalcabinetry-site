@@ -114,6 +114,7 @@ async function main() {
         return out
       }
       const clickSel = async (sel) => { const r = await ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`); if (r) await tap(r.x, r.y); return !!r }
+      const until = async (expr, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await ev(expr)) return true; await sleep(250) } return false }
 
       // 1. fresh visitor: one tap opens the choice
       await send('Runtime.evaluate', { expression: `try { localStorage.removeItem('lco_visit_v1') } catch (e) {}` })
@@ -182,7 +183,7 @@ async function main() {
       await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(400)
       api.typing = false
       api.lines.push({ seq: 3, from: 'us', text: 'Yes, we ship to Ohio from our Ohio warehouse.', at: new Date().toISOString() })
-      await sleep(6500)
+      await until(`document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded') === 'true' && document.querySelector('.lcochat-log').textContent.includes('Ohio warehouse')`, 15000)
       const after = await ev(`(() => { const b = document.querySelector('button[data-lco-chat]'); return { open: b.getAttribute('aria-expanded') === 'true', dot: !!b.querySelector('.lcochat-unread'), dots: !!document.querySelector('.lcochat-typing'), answer: document.querySelector('.lcochat-log').textContent.includes('Ohio warehouse'), typing: document.activeElement && document.activeElement.tagName === 'TEXTAREA' } })()`)
       log(after.open && !after.dot && !after.dots && after.answer && !after.typing, vp.name, 'panel closed: the owed answer arrives and opens the box by itself, focus not moved into the box', `(${JSON.stringify(after)})`)
       // 4a. the real step while a reply is owed: the typing line says it, and follows it (owner 2026-10-24, T-261024-11)
@@ -299,11 +300,11 @@ async function main() {
       log(!(await ev(isOpen)) && (await ev(`document.querySelector('.lcochat-log').textContent.includes('ceiling height')`)), vp.name, 'page load: the history is read but the box stays closed')
       api.lines.push({ seq: 3, from: 'you', text: 'Typed in another tab', at: now() }); await sleep(6000)
       log(!(await ev(isOpen)), vp.name, 'the visitor\'s own new line never opens the box')
-      api.lines.push({ seq: 4, from: 'us', text: 'Got it, 8 ft ceilings work with 42 in uppers.', at: now() }); await sleep(7000)
+      api.lines.push({ seq: 4, from: 'us', text: 'Got it, 8 ft ceilings work with 42 in uppers.', at: now() }); await until(isOpen, 15000)
       log((await ev(isOpen)) && (await ev(`document.activeElement.tagName !== 'TEXTAREA' && document.querySelector('.lcochat-log').textContent.includes('42 in uppers')`)), vp.name, 'a new reply of ours opens the box by itself and shows it, no focus in the box')
       await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(7000)
       log(!(await ev(isOpen)), vp.name, 'closed again with nothing new: it stays closed')
-      api.lines.push({ seq: 5, from: 'us', text: 'One more thing: do you want crown molding?', at: now() }); await sleep(7000)
+      api.lines.push({ seq: 5, from: 'us', text: 'One more thing: do you want crown molding?', at: now() }); await until(isOpen, 15000)
       log(await ev(isOpen), vp.name, 'the next new reply opens it once more')
       await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(300)
       await ev(`sessionStorage.setItem('lco_test_aipop', '1'); localStorage.removeItem('lco_aipop2_off'); true`)
@@ -312,7 +313,7 @@ async function main() {
       if (await ev(popUp)) {
         api.lines.push({ seq: 6, from: 'us', text: 'Here is the layout idea.', at: now() }); await sleep(7000)
         log(!(await ev(isOpen)) && (await ev(popUp)), vp.name, 'the AI 5% popup is up: the box waits, the popup stays')
-        await clickSel('.lcobf-ai .lcobf-x'); await sleep(1500)
+        await clickSel('.lcobf-ai .lcobf-x'); await until(isOpen, 5000)
         log((await ev(isOpen)) && !(await ev(popUp)), vp.name, 'the popup closed: the box opens with the reply')
         await clickSel('.lcochat-panel .lcochat-hb button.lcochat-x'); await sleep(300)
       } else log(false, vp.name, 'the AI 5% popup did not show for the wait test')
