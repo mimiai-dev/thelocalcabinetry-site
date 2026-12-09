@@ -55,6 +55,7 @@ https://thelocalcabinetry.com/sitemap-index.xml
 ## News
 
 - [News](https://thelocalcabinetry.com/news/): guides, projects and product news.
+- [Bathroom vanity sizes: widths, depths and clearances](https://thelocalcabinetry.com/news/bathroom-vanity-sizes-widths-depths-and-clearances/): Bathroom vanity sizes explained: common widths, depths and heights, single versus double sinks, and the clearances to check before you order.
 - [Kitchen layout ideas: pick a plan that fits your room](https://thelocalcabinetry.com/news/kitchen-layout-ideas-pick-a-plan-that-fits-your-room/): Kitchen layout ideas for planning: the common layouts, work-zone spacing, corner cabinet fixes and when an island fits. Real numbers to check first.
 - [Upper cabinet height guide: gap, ceiling and crown](https://thelocalcabinetry.com/news/upper-cabinet-height-guide-gap-ceiling-and-crown/): Upper cabinet height explained: standard wall cabinet sizes, the 18 inch gap to the counter, going to the ceiling, and crown moulding.
 - [Kitchen cabinet colors: how to choose and test](https://thelocalcabinetry.com/news/kitchen-cabinet-colors-how-to-choose-and-test/): How to pick kitchen cabinet colors that work with your floor, counters and light, and how to judge samples before you order.
@@ -64,5 +65,4 @@ https://thelocalcabinetry.com/sitemap-index.xml
 - [Kitchen cabinet budget: what drives the cost](https://thelocalcabinetry.com/news/kitchen-cabinet-budget-what-drives-the-cost/): Plan your kitchen cabinet budget by what drives cost: linear feet, cabinet count, door style, drawers, fillers, delivery and installation.
 - [How to measure for kitchen cabinets, step by step](https://thelocalcabinetry.com/news/how-to-measure-for-kitchen-cabinets-step-by-step/): How to measure for kitchen cabinets: what to record on each wall, around windows and doors, for plumbing and outlets, and the mistakes that stop fits.
 - [Bathroom vanity sizes: widths, depths, heights](https://thelocalcabinetry.com/news/bathroom-vanity-sizes-widths-depths-heights/): Bathroom vanity sizes explained: common widths, depths and heights, single vs double sinks, and the clearances to check before you order.
-- [Kitchen layout ideas: layouts, spacing and islands](https://thelocalcabinetry.com/news/kitchen-layout-ideas-layouts-spacing-and-islands/): Kitchen layout ideas for planners: the common layouts, aisle and work-zone spacing, corner fixes, and how to tell if an island fits.
 <!-- news:end -->
