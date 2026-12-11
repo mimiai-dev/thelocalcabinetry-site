@@ -241,7 +241,8 @@ async function main() {
     log(await popOn(), 'Nov 30, 11:58 pm Central: shows')
     // 推翻 the old "Dec 1: never shows": the Black Friday popup never shows, the AI assistant offer takes its place (owner 2026-12-05)
     await load(PAGE, { now: '2026-12-01T06:00:01Z', rnd: 0 }); await sleep(3600)
-    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai') && !document.querySelector('.lcobf input[name=email]') && !/Black Friday/.test(document.querySelector('.lcobf').textContent)`)), 'Dec 1, 12:00 am Central: no Black Friday popup, the AI assistant offer instead')
+    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai') && !document.querySelector('.lcobf input[name=email]:not([disabled])') && !!document.querySelector('.lcobf input[name=reply_with][value=person]') && !/Black Friday/.test(document.querySelector('.lcobf').textContent)`)), 'Dec 1, 12:00 am Central: no Black Friday popup, the AI assistant offer instead')
+    log(await ev(`(() => { const p = document.querySelector('.lcobf input[name=reply_with][value=person]'); p.click(); const ok = !document.querySelector('.lcobf input[name=email]').disabled && document.querySelector('.lcobf .lcof-go').textContent === 'Send'; document.querySelector('.lcobf input[name=reply_with][value=ai]').click(); return ok && document.querySelector('.lcobf input[name=email]').disabled })()`), 'AI offer: "A person" shows the name, email and phone form with Send; "AI assistant" hides it again (local-cabinets-ops #7002)')
 
     // 6b. the AI assistant offer (owner 2026-12-05), on a December date; 推翻 #194's once-a-day rule: it shows like the Black Friday popup did (#6372)
     const DEC = '2026-12-05T15:00:00Z', AIOFF = 'lco_aipop2_off'
@@ -251,7 +252,7 @@ async function main() {
     const ai = await ev(`(() => { const p = ${pop}; if (!p) return null; return { n: document.querySelectorAll('.lcobf').length, ai: p.classList.contains('lcobf-ai'), role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'),
       label: document.getElementById(p.getAttribute('aria-labelledby'))?.textContent, line: p.querySelector('.lcobf-body > p')?.textContent, buttons: [...p.querySelectorAll('button')].map((b) => b.textContent),
       inputs: [...p.querySelectorAll('input')].map((i) => i.name + ':' + i.type), focus: p.contains(document.activeElement), field: document.activeElement && document.activeElement.tagName, off: localStorage.getItem('${AIOFF}') } })()`)
-    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Design your kitchen with our AI assistant' && ai.line === '5% off your order when you plan it with Muse, our AI designer.'
+    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Plan your kitchen with us' && ai.line === 'Talk with Muse, our AI designer (5% off your order), or leave your details for a person on our team.'
       && ai.buttons.join('|') === 'Chat with Muse|×' && ai.inputs.join('|') === 'message:text' && ai.focus && ai.field !== 'INPUT' && ai.off === null, 'AI offer at 3 s (#6372): the title, the Muse 5% line, a box to type in, the button and the x, no "Don\'t show again today" on the first display, nothing stored as off', `(${JSON.stringify(ai)})`)
     const AITEXT = ['.lcobf-top h2', '.lcobf-body > p', '.lcobf .lcof-go']
     await ev(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 }); true`)
