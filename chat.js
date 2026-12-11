@@ -382,6 +382,10 @@
     '.lcobf label,.lcoband label.lcof-l {display:block;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--ink,#14273f)}',
     '.lcobf input,.lcoband input:not([type=checkbox]),.lcoband select,.lcoband textarea{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid #c9ccd1;border-radius:8px;background:#fff;color:var(--ink,#14273f);font-size:16px;line-height:1.4;font-weight:400;font-family:inherit}',
     '.lcoband textarea{min-height:96px;resize:vertical}',
+    '.lcobf-pick {border:0;margin:0 0 12px;padding:0;display:flex;gap:8px;flex-wrap:wrap}',
+    '.lcobf-pick legend{font-size:14px;font-weight:600;margin:0 0 6px;padding:0;color:var(--ink,#14273f)}',
+    '.lcobf .lcobf-pick label{display:flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border:1px solid #c9ccd1;border-radius:8px;font-weight:500;cursor:pointer}',
+    '.lcobf .lcobf-pick input{width:auto;min-height:0;margin:0;display:inline-block}',
     '.lcobf input:focus,.lcoband input:focus,.lcoband select:focus,.lcoband textarea:focus{outline:2px solid var(--gold,#b4862f);outline-offset:1px;border-color:var(--gold,#b4862f)}',
     '.lcobf [aria-invalid=true],.lcoband [aria-invalid=true]{border-color:#b3261e}',
     '.lcof-go {display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:4px;padding:0 20px;border:0;border-radius:8px;background:var(--navy,#0e2740);color:#fff;font-size:16px;font-weight:600;line-height:1;font-family:inherit;cursor:pointer}',
@@ -1303,14 +1307,43 @@
     bfp = el('div', 'lcobf lcobf-ai'); bfp.setAttribute('role', 'dialog'); bfp.setAttribute('aria-modal', 'true'); bfp.setAttribute('aria-labelledby', 'lcobf-h')
     var card = el('div', 'lcobf-card'); card.tabIndex = -1
     var top = el('div', 'lcobf-top')
-    var h = el('h2', '', 'Design your kitchen with our AI assistant'); h.id = 'lcobf-h'; top.appendChild(h)
+    var h = el('h2', '', 'Plan your kitchen with us'); h.id = 'lcobf-h'; top.appendChild(h)
     var x = el('button', 'lcobf-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-track', 'aipop-x')
     var body = el('div', 'lcobf-body')
-    body.appendChild(el('p', '', '5% off your order when you plan it with Muse, our AI designer.'))
-    var form = el('form', 'lcobf-f'); form.noValidate = true; form.setAttribute('data-track', 'aipop-form')
+    body.appendChild(el('p', '', 'Talk with Muse, our AI designer (5% off your order), or leave your details for a person on our team.'))
+    var form = el('form', 'lcobf-f'); form.noValidate = true; form.method = 'POST'; form.action = INQUIRY; form.setAttribute('data-track', 'aipop-form')
+    var pick = el('fieldset', 'lcobf-pick'); pick.appendChild(el('legend', '', 'How would you like to talk to us?'))
+    function choice(val, text) {
+      var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'reply_with'; r.value = val; r.setAttribute('data-track', 'aipop-pick-' + val)
+      l.appendChild(r); l.appendChild(document.createTextNode(' ' + text)); pick.appendChild(l); return r
+    }
+    var rAi = choice('ai', 'AI assistant, 5% off'), rMe = choice('person', 'A person')
+    rAi.checked = true; form.appendChild(pick)
+    var who = el('div', 'lcobf-who')
+    lcoField(who, 'Name', 'name', 'text')
+    lcoField(who, 'Email', 'email', 'email')
+    lcoField(who, 'Phone', 'phone', 'tel', true)
+    form.appendChild(who)
     var ask = lcoField(form, 'What would you like to build?', 'message', 'text'); ask.required = false; ask.maxLength = MAX_TEXT; ask.autocomplete = 'off'; ask.placeholder = 'A kitchen, a vanity, a closet...'
-    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; go.setAttribute('data-track', 'aipop-chat'); form.appendChild(go)
-    form.addEventListener('submit', function (e) { e.preventDefault(); aiPopGo(ask.value.trim().slice(0, MAX_TEXT)) })
+    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; form.appendChild(go)
+    var msg = el('p', 'lcof-msg'); msg.setAttribute('role', 'alert'); form.appendChild(msg)
+    function setWho() {
+      var me = rMe.checked; who.style.display = me ? '' : 'none'
+      Array.prototype.forEach.call(who.querySelectorAll('input'), function (i) { i.disabled = !me })
+      go.textContent = me ? 'Send' : 'Chat with Muse'; go.setAttribute('data-track', me ? 'aipop-send' : 'aipop-chat'); msg.textContent = ''
+    }
+    rAi.addEventListener('change', setWho); rMe.addEventListener('change', setWho); setWho()
+    form.addEventListener('submit', function (e) {
+      e.preventDefault()
+      if (!rMe.checked) return aiPopGo(ask.value.trim().slice(0, MAX_TEXT))
+      lcoPost(form, msg, go, 'Website popup', function () {
+        aiPopOff()
+        body.textContent = ''
+        var done = el('p', 'lcof-ok', 'Thank you! A person on our team will reply by email, usually within one business day.'); done.setAttribute('role', 'status'); body.appendChild(done)
+        var c = el('button', 'lcof-go', 'Close'); c.type = 'button'; c.style.marginTop = '14px'; c.addEventListener('click', bfPopClose); body.appendChild(c)
+        try { c.focus() } catch (er) { }
+      })
+    })
     body.appendChild(form)
     if (t.n > 1 && t.kept) {
       var never = el('button', 'lcobf-never', 'Don’t show again today'); never.type = 'button'; never.setAttribute('data-track', 'aipop-today')
