@@ -1049,7 +1049,7 @@
   // 2026-10-25 (owner, T-261025-20): the membership offer. A free first month of the membership (ops lib/membership.ts plan free-month: $0, 1 month, the same 10% as the yearly
   // plan, goods only, freight never discounted; once per customer who was never a member, nothing charged after it). The link opens the membership form with the claim set
   // (memberOffer below); the form's product_id carries it to ops, which shows an "Offer:" line on the application.
-  var ANN = { text: 'Get your first month of membership free: 10% off all your orders.', link: 'Claim it', href: '/member/annual/?offer=free-month' }
+  var ANN = { text: 'Get your first month of membership free: early access to our private 10% off sales.', link: 'Claim it', href: '/member/annual/?offer=free-month' }
   var OFFER_PRODUCT = 'Member application: free first month'
   // /member/annual/?offer=free-month: the membership form becomes the free-month claim (the hidden product_id, a note above the form, the button's words)
   function memberOffer() {
