@@ -330,7 +330,7 @@ async function main() {
     await ev(`localStorage.removeItem('lco_welcome_v1'); localStorage.removeItem('lco_ann_v2'); localStorage.removeItem('lco_visit_v1'); true`)
     await send('Page.navigate', { url: base + PAGE }); await sleep(2000)
     const bar = `(() => { const b = document.querySelector('.lcoann'); return b && !b.hidden ? b.textContent : null })()`
-    log(/first month of membership free: 10% off/.test(String(await ev(bar))) && (await ev(`document.body.firstElementChild.classList.contains('lcoann')`)), '1280', 'first visit: the announcement bar (the free-month offer, T-261025-20) is at the top of the page')
+    log(/first month of membership free: early access to our private 10% off sales/.test(String(await ev(bar))) && (await ev(`document.body.firstElementChild.classList.contains('lcoann')`)), '1280', 'first visit: the announcement bar (the free-month offer, T-261025-20) is at the top of the page')
     log((await ev(`document.querySelector('.lcoann a').getAttribute('href')`)) === '/member/annual/?offer=free-month', '1280', '"Claim it" goes to the membership form with the offer')
     log(!(await ev(`!!document.querySelector('.lcocat:not([hidden])')`)), '1280', 'no welcome card in the first seconds')
     await sleep(4500)
