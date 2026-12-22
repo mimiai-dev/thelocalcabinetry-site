@@ -390,10 +390,10 @@ async function main() {
     const badPages = []
     for (const pg of pages.map((x) => x.replace(/^\/\/$/, '/'))) {
       await load(pg, { now: NOV, popOff: true }); await sleep(600)
-      const r = await ev(`(() => { const b = document.querySelectorAll('.lcoband'); const c = /^\\/contact\\/?$/.test(location.pathname); if (c) return b.length === 0 ? 'ok' : 'band on /contact'; if (b.length !== 1) return 'bands: ' + b.length; const n = b[0].nextElementSibling; if (!n || n.tagName !== 'FOOTER') return 'not before the footer'; if (Math.abs(b[0].getBoundingClientRect().width - document.documentElement.clientWidth) > 1) return 'width ' + b[0].getBoundingClientRect().width; if (document.documentElement.scrollWidth > innerWidth) return 'side scroll'; return 'ok' })()`)
+      const r = await ev(`(() => { const b = document.querySelectorAll('.lcoband'); const c = /^\\/(contact|cabinet-price)\\/?$/.test(location.pathname); if (c) return b.length === 0 ? 'ok' : 'band on a page with its own form'; if (b.length !== 1) return 'bands: ' + b.length; const n = b[0].nextElementSibling; if (!n || n.tagName !== 'FOOTER') return 'not before the footer'; if (Math.abs(b[0].getBoundingClientRect().width - document.documentElement.clientWidth) > 1) return 'width ' + b[0].getBoundingClientRect().width; if (document.documentElement.scrollWidth > innerWidth) return 'side scroll'; return 'ok' })()`)
       if (r !== 'ok') badPages.push(pg + ': ' + r)
     }
-    log(pages.length >= 50 && badPages.length === 0, `all ${pages.length} pages with chat.js: one band right before the footer, full width, no side scroll (none on /contact)`, badPages.length ? JSON.stringify(badPages) : '')
+    log(pages.length >= 50 && badPages.length === 0, `all ${pages.length} pages with chat.js: one band right before the footer, full width, no side scroll (none on /contact and /cabinet-price, they have their own form)`, badPages.length ? JSON.stringify(badPages) : '')
 
     await load(PAGE, { now: NOV, rnd: 0 }); await sleep(3600)
     await load(PAGE, { now: NOV, rnd: 0 }, true); await sleep(3600)
