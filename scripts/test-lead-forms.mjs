@@ -285,7 +285,7 @@ async function main() {
     await load(PAGE, { now: '2026-12-06T15:00:00Z', rnd: 0 }, true); await sleep(3600)
     log(await popOn(), 'AI offer used: the next day it shows again (#6372)')
     const AIASK = 'A small kitchen, white shaker, about 10 feet'
-    const aiType = `(() => { const i = document.querySelector('.lcobf-ai input[name=message]'); i.value = ${JSON.stringify(AIASK)}; i.form.requestSubmit(); return true })()`
+    const aiType = `(() => { const i = document.querySelector('.lcobf-ai textarea[name=message]'); i.value = ${JSON.stringify(AIASK)}; i.form.requestSubmit(); return true })()`
     const aiState = `({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'), box: document.querySelector('.lcochat-panel textarea').value, gate: !document.querySelector('.lcochat-gate').hidden, chat: window.__chat.map((b) => JSON.parse(b)) })`
     await load(PAGE, { now: DEC, rnd: 0, gate: 'first' }); await sleep(3600)
     await ev(aiType); await sleep(600)
@@ -298,6 +298,17 @@ async function main() {
     await ev(aiType); await sleep(900)
     const nogate = await ev(aiState)
     log(!nogate.pop && nogate.open === 'true' && !nogate.gate && nogate.chat.length === 1 && nogate.chat[0].text === AIASK && nogate.chat[0].route === 'ai', 'AI offer box, email step off: what is typed is sent once the chat reads its settings (#6372)', `(${JSON.stringify(nogate)})`)
+    // long text (local-cabinets-ops #8598): 5,000 characters go whole, 9,000 stay in the box with a plain line and nothing is sent
+    const LIST = (n) => Array.from({ length: Math.ceil(n / 20) }, (_, i) => '* B' + (100 + i) + ' base cabinet, 24').join('\n').slice(0, n - 1) + 'z'
+    const LONG = /9,000 characters.*8,000/
+    await load(PAGE, { now: DEC, rnd: 0 }); await sleep(3600)
+    const inPop = await ev(`(() => { const i = document.querySelector('.lcobf-ai textarea[name=message]'); i.value = ${JSON.stringify(LIST(9000))}; i.form.requestSubmit(); return { box: i.value.length, cap: i.maxLength, say: i.form.querySelector('.lcof-msg').textContent, chat: window.__chat.length } })()`)
+    log(inPop.box === 9000 && inPop.cap < 0 && LONG.test(inPop.say) && inPop.chat === 0 && (await popOn()), 'AI offer box: 9,000 characters stay whole with a plain line, nothing sent (#8598)', `(${JSON.stringify(inPop)})`)
+    await ev(`(() => { const i = document.querySelector('.lcobf-ai textarea[name=message]'); i.value = ${JSON.stringify(LIST(5000))}; i.form.requestSubmit(); return true })()`); await sleep(900)
+    const whole = await ev(aiState)
+    log(whole.chat.length === 1 && whole.chat[0].text === LIST(5000), 'AI offer box: 5,000 characters with their line breaks are sent whole (#8598)', `(${whole.chat[0]?.text.length})`)
+    const inChat = await ev(`(() => { const t = document.querySelector('.lcochat-panel textarea'); t.value = ${JSON.stringify(LIST(9000))}; document.querySelector('.lcochat-send').click(); return { box: t.value.length, cap: t.maxLength, say: document.querySelector('.lcochat-panel .lcochat-err').textContent, chat: window.__chat.length } })()`)
+    log(inChat.box === 9000 && inChat.cap < 0 && LONG.test(inChat.say) && inChat.chat === 1, 'chat box: 9,000 characters stay whole with a plain line, nothing sent (#8598)', `(${JSON.stringify(inChat)})`)
     await load(PAGE, { now: DEC, rnd: 0 }); await ev(`localStorage.setItem('lco_email_v1', 'muse@example.com'); true`)
     await load(PAGE, { now: DEC, rnd: 0 }, true); await sleep(3600)
     await ev(aiType); await sleep(600)

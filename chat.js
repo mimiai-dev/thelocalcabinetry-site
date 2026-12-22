@@ -63,7 +63,7 @@
   var ANN_KEY = 'lco_ann_v2'      // the top bar was closed (a new announcement = a new key: v2 = the free-month offer, 2026-10-25, so a visitor who closed v1 still sees it)
   var MEMBER_GAP_DAYS = 15
   var KEY = 'lco_visit_v1'
-  var MAX_TEXT = 1200, MAX_PHOTO = 5 * 1024 * 1024, OLD_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic'
+  var MAX_TEXT = 8000, MAX_PHOTO = 5 * 1024 * 1024, OLD_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic'
   var upAccept = OLD_ACCEPT, upMax = MAX_PHOTO
 
   var state = { id: null, last: 0, open: false, busy: false, timer: 0, idleSince: Date.now(), seen: {}, files: [], closed: false, lastFrom: '', typing: null, typingTimer: 0, emailAsked: false, emailTimer: 0, sentOnce: false, day: '', owedSince: 0, ackSeen: false, still: null, chipsEl: null, route: '', mode: '', humanTyping: false, email: '', emailMode: 'first', maxUs: 0, seenSent: 0, needEmail: false, emailCard: null }
@@ -381,13 +381,13 @@
     '.lcobf-body>p a,.lcobf-priv a,.lcoband a{color:var(--navy,#0e2740);text-decoration:underline;text-underline-offset:2px}',
     '.lcobf-x {position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;font-size:28px;line-height:1;cursor:pointer}',
     '.lcobf label,.lcoband label.lcof-l {display:block;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--ink,#14273f)}',
-    '.lcobf input,.lcoband input:not([type=checkbox]),.lcoband select,.lcoband textarea{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid #c9ccd1;border-radius:8px;background:#fff;color:var(--ink,#14273f);font-size:16px;line-height:1.4;font-weight:400;font-family:inherit}',
-    '.lcoband textarea{min-height:96px;resize:vertical}',
+    '.lcobf input,.lcobf textarea,.lcoband input:not([type=checkbox]),.lcoband select,.lcoband textarea{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid #c9ccd1;border-radius:8px;background:#fff;color:var(--ink,#14273f);font-size:16px;line-height:1.4;font-weight:400;font-family:inherit}',
+    '.lcoband textarea{min-height:96px;resize:vertical}.lcobf textarea{resize:none;max-height:140px}',
     '.lcobf-pick {border:0;margin:0 0 12px;padding:0;display:flex;gap:8px;flex-wrap:wrap}',
     '.lcobf-pick legend{font-size:14px;font-weight:600;margin:0 0 6px;padding:0;color:var(--ink,#14273f)}',
     '.lcobf .lcobf-pick label{display:flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border:1px solid #c9ccd1;border-radius:8px;font-weight:500;cursor:pointer}',
     '.lcobf .lcobf-pick input{width:auto;min-height:0;margin:0;display:inline-block}',
-    '.lcobf input:focus,.lcoband input:focus,.lcoband select:focus,.lcoband textarea:focus{outline:2px solid var(--gold,#b4862f);outline-offset:1px;border-color:var(--gold,#b4862f)}',
+    '.lcobf input:focus,.lcobf textarea:focus,.lcoband input:focus,.lcoband select:focus,.lcoband textarea:focus{outline:2px solid var(--gold,#b4862f);outline-offset:1px;border-color:var(--gold,#b4862f)}',
     '.lcobf [aria-invalid=true],.lcoband [aria-invalid=true]{border-color:#b3261e}',
     '.lcof-go {display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:4px;padding:0 20px;border:0;border-radius:8px;background:var(--navy,#0e2740);color:#fff;font-size:16px;font-weight:600;line-height:1;font-family:inherit;cursor:pointer}',
     '.lcof-go:hover{background:#14365a}.lcof-go:disabled{opacity:.6;cursor:default}',
@@ -486,6 +486,9 @@
     for (var k in extra) h[k] = extra[k]
     return h
   }
+  // over the limit nothing is cut and nothing is sent: the text stays in its box with this line (local-cabinets-ops #8598)
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ',') }
+  function longLine(t) { return t.length > MAX_TEXT ? 'That is ' + num(t.length) + ' characters, and one message takes up to ' + num(MAX_TEXT) + '. Please shorten it or send it in two parts.' : '' }
   function showErr(t) { err.textContent = t || ''; err.hidden = !t }
   function fallback(msg) {
     showErr(msg || 'Chat is not available right now. You can still open the full design tool and leave a message there.')
@@ -932,7 +935,7 @@
     if (state.needEmail) { showErr('Please add your email above first, so we can send you our reply.'); return }
     var text = ta.value.trim()
     if (!text && !state.files.length) return
-    if (text.length > MAX_TEXT) { showErr('That is a bit long. Please keep it under ' + MAX_TEXT + ' characters.'); return }
+    if (longLine(text)) { showErr(longLine(text)); return }
     post({ text: text, files: state.files.map(function (f) { return f.id }) })
   }
   function rid() { var a = new Uint8Array(8); try { crypto.getRandomValues(a) } catch (e) { for (var i = 0; i < 8; i++) a[i] = Math.floor(Math.random() * 256) } return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2) }).join('') }
@@ -968,7 +971,7 @@
       }
       if (x.s === 404 && state.id) { state.id = null; state.last = 0; state.seen = {}; state.lastFrom = ''; remember(); resetLog(); showErr('That chat had ended. Please send your message again.'); return }
       if (x.s === 429) return showErr('Please slow down a little and try again in a minute.')
-      if (x.s === 413) return showErr('That message is too long.')
+      if (x.s === 413) return showErr('That message is too long. Please shorten it or send it in two parts.')
       if (x.s === 400 && x.j && (x.j.error === 'email_required' || /email/i.test(String(x.j.message || '')))) { state.email = ''; storeEmail(''); applyGate(String(x.j.message)); return }
       if (x.s === 503 || x.s === 403 || x.s === 404) return fallback()
       showErr((x.j && x.j.message) || 'Sorry, that did not send. Please try again.')
@@ -1023,6 +1026,7 @@
         state.longPoll = j.long_poll === true   // the server holds GET visit/messages?wait=25 until a new line or state change
         var hadStream = state.stream; state.stream = j.stream === true   // GET visit/stream is served: the chat is pushed (the poll only when it is not)
         if (state.stream && !hadStream && state.id && listening()) poll()
+        if (j.limits && Number(j.limits.text) > 0) MAX_TEXT = Number(j.limits.text)
         if (j.limits && typeof j.limits.accept === 'string' && j.limits.accept) { upAccept = j.limits.accept; upMax = Number(j.limits.file_bytes) || upMax; if (photoIn) photoIn.accept = upAccept }
         if (g === 'first' || g === 'after_chip' || g === 'off') state.emailMode = g
         else if (j.email_required === false) state.emailMode = 'off'
@@ -1135,7 +1139,7 @@
     if (type === 'email') { emailAttrs(i); if (state.email) i.value = state.email }   // the visitor's one address, already known: filled in (owner 2026-11-18)
     else if (type === 'tel') { i.autocomplete = 'tel'; i.maxLength = 40 }
     else if (name === 'name') { i.autocomplete = 'name'; i.maxLength = 80 }
-    else if (type === 'textarea') { i.rows = 3; i.maxLength = 2000 }
+    else if (type === 'textarea') { i.rows = 3 }
     if (!opt) i.required = true
     if (type !== 'textarea') keepInView(i)
     l.appendChild(i); form.appendChild(l)
@@ -1150,6 +1154,7 @@
     mark(f.email, validEmail(f.email.value.trim()), 'Please enter a valid email address.')
     var ph = f.phone ? f.phone.value.trim() : ''
     mark(f.phone, !ph || (ph.length <= 40 && INQ_PHONE_RE.test(ph)), 'Please check the phone number.')
+    if (f.message) mark(f.message, !longLine(f.message.value.trim()), longLine(f.message.value.trim()))
     if (f.project) mark(f.project, !!f.project.value, 'Please choose your project.')
     if (f.agree) mark(f.agree, f.agree.checked, 'Please tick the box to agree to our privacy policy.')
     msg.textContent = say
@@ -1325,7 +1330,8 @@
     lcoField(who, 'Email', 'email', 'email')
     lcoField(who, 'Phone', 'phone', 'tel', true)
     form.appendChild(who)
-    var ask = lcoField(form, 'What would you like to build?', 'message', 'text'); ask.required = false; ask.maxLength = MAX_TEXT; ask.autocomplete = 'off'; ask.placeholder = 'A kitchen, a vanity, a closet...'
+    var ask = lcoField(form, 'What would you like to build?', 'message', 'textarea'); ask.rows = 2; ask.required = false; keepInView(ask); ask.autocomplete = 'off'; ask.placeholder = 'A kitchen, a vanity, a closet...'
+    ask.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit() } })
     var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; form.appendChild(go)
     var msg = el('p', 'lcof-msg'); msg.setAttribute('role', 'alert'); form.appendChild(msg)
     function setWho() {
@@ -1336,7 +1342,11 @@
     rAi.addEventListener('change', setWho); rMe.addEventListener('change', setWho); setWho()
     form.addEventListener('submit', function (e) {
       e.preventDefault()
-      if (!rMe.checked) return aiPopGo(ask.value.trim().slice(0, MAX_TEXT))
+      if (!rMe.checked) {
+        var q = ask.value.trim()
+        if (longLine(q)) { msg.textContent = longLine(q); ask.focus(); return }
+        return aiPopGo(q)
+      }
       lcoPost(form, msg, go, 'Website popup', function () {
         aiPopOff()
         body.textContent = ''
@@ -1496,7 +1506,7 @@
   function emailLink(icon) {
     var a = optLink(CONTACT, 'email', icon, 'Email us', 'Send us a message, we reply by email')
     a.addEventListener('click', function () {
-      var t = ta ? ta.value.trim().slice(0, MAX_TEXT) : ''
+      var t = ta ? ta.value.trim() : ''
       try { sessionStorage.setItem(PREFILL_KEY, JSON.stringify({ text: t && !hasContact(t) ? t : '' })) } catch (e) { /* the form just opens empty */ }
     })
     return a
@@ -1508,7 +1518,7 @@
     var f = document.querySelector('form[data-lead]'); if (!f) return
     try { sessionStorage.removeItem(PREFILL_KEY) } catch (e) { /* ignore */ }
     var o = {}; try { o = JSON.parse(raw) || {} } catch (e) { /* ignore */ }
-    var m = f.querySelector('textarea[name=message]'), t = typeof o.text === 'string' ? o.text.slice(0, MAX_TEXT) : ''
+    var m = f.querySelector('textarea[name=message]'), t = typeof o.text === 'string' ? o.text : ''
     if (m && t && !m.value && !hasContact(t)) m.value = t
     var hr = f.querySelector('input[name=reply_with][value=person]'); if (hr) hr.checked = true
     try { (f.closest('.enquire') || f).scrollIntoView({ block: 'start' }) } catch (e) { /* ignore */ }
@@ -1685,7 +1695,7 @@
     photoB = el('button', 'lcochat-ic'); photoB.type = 'button'; photoB.setAttribute('aria-label', 'Add a photo, plan or document'); setPhoto()
     photoB.appendChild(svg('M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48'))
     photoB.addEventListener('click', function () { if (state.id) photoIn.click() })
-    ta = el('textarea'); ta.rows = 1; ta.maxLength = MAX_TEXT; ta.placeholder = 'Type your message'; ta.setAttribute('aria-label', 'Your message')
+    ta = el('textarea'); ta.rows = 1; ta.placeholder = 'Type your message'; ta.setAttribute('aria-label', 'Your message')
     sendB = el('button', 'lcochat-send'); sendB.type = 'button'; sendB.setAttribute('aria-label', 'Send'); sendB.setAttribute('data-track', 'chat-send')
     sendB.appendChild(svg('M22 2L11 13M22 2l-7 20-4-9-9-4z'))
     rw.appendChild(photoB); rw.appendChild(sendB); rw.appendChild(photoIn)

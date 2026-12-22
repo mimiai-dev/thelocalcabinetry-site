@@ -49,7 +49,7 @@ const ACCEPT = '.jpg,.jpeg,.png,.webp,.heic,.pdf,.dwg,.dxf,.doc,.docx,.xlsx,.csv
 function stub(url, method) {
   const u = new URL(url)
   const p = u.pathname.replace('/design/api/visit/', '')
-  if (p === 'config') return { enabled: true, email_gate: 'off', limits: { text: 1200, file_bytes: 25 * 1048576, files_per_message: 3, accept: ACCEPT } }
+  if (p === 'config') return { enabled: true, email_gate: 'off', limits: { text: 8000, file_bytes: 25 * 1048576, files_per_message: 3, accept: ACCEPT } }
   if (p === 'file' && method === 'POST') return { file_id: 'f-up-1', name: 'Kitchen plan.pdf', type: 'application/pdf', size: 1843200 }
   if (p === 'message' && method === 'POST') return { ok: true, conversation: VISIT, seq: 1, mode: 'ai' }
   if (p.startsWith('messages')) {
