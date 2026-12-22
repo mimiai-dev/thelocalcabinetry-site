@@ -90,6 +90,7 @@
     each("[data-finish]", function (b) { var f = b.getAttribute("data-finish"); b.hidden = !fits(f, s.room); b.setAttribute("aria-pressed", String(f === s.finish)); });
     [0, 1, 2].forEach(function (i) { var f = $("cp-w" + (i + 1)); $("cp-r" + (i + 1)).hidden = i >= s.count; f.min = ROOMS[s.room].min; f.max = ROOMS[s.room].max; if (document.activeElement !== f) f.value = s.len[i]; });
     $("cp-more").hidden = s.room === "closet";
+    $("cp-foot").textContent = s.room === "kitchen" ? "Measure along the wall, with the spots for a fridge and stove. Floor and wall cabinets are counted together." : "Measure along the wall, only where cabinets go.";
     $("cp-price").textContent = usd(r.low) + " to " + usd(r.high);
     $("cp-under").textContent = "For " + r.feet + " ft of " + ROOMS[s.room].name.toLowerCase() + " cabinets. " + ROOMS[s.room].not;
     $("cp-product").value = "Price page: " + ROOMS[s.room].name;
@@ -108,7 +109,7 @@
     };
     var say = function (t) { return { content: [{ type: "text", text: t }] }; };
     mc.registerTool({ name: "get_cabinet_price_range", description: "Set the room, wall lengths and finish on this page and get the price range for the cabinets, in US dollars.", inputSchema: { type: "object", properties: props, required: ["room", "walls"] },
-      execute: function (a) { mark("cp-ai-price"); set(a); var r = range(T, s); return say(words(s) + ": " + usd(r.low) + " to " + usd(r.high) + " for " + r.feet + " ft of cabinets. " + ROOMS[s.room].not + " This is a range, not a quote. Link: https://thelocalcabinetry.com/cabinet-price/" + query(s)); } });
+      execute: function (a) { mark("cp-ai-price"); set(a); var r = range(T, s); return say(words(s) + ": " + usd(r.low) + " to " + usd(r.high) + " for " + r.feet + " ft of cabinets. " + ROOMS[s.room].not + " This is a range, not a quote. Small rooms, glass doors and built-in lights can cost more. Link: https://thelocalcabinetry.com/cabinet-price/" + query(s)); } });
     mc.registerTool({ name: "fill_exact_price_form", description: "Fill in the form for a free exact price. It does not send the form: the person checks it and presses Send.", inputSchema: { type: "object", properties: { name: { type: "string" }, email: { type: "string" }, zip: { type: "string", description: "5-digit delivery ZIP code" }, note: { type: "string" } }, required: ["name", "email", "zip"] },
       execute: function (a) { mark("cp-ai-form"); ["name", "email", "zip", "note"].forEach(function (k) { if (a[k] != null) $("cp-" + k).value = String(a[k]).slice(0, k === "note" ? 800 : 120); }); $("cp-form").scrollIntoView({ block: "center" }); return say("The form is filled in, not sent. Ask the person to check it and press Send."); } });
   }
