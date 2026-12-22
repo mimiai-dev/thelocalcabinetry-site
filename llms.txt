@@ -23,6 +23,7 @@ Previously known as The Local Cabinets (thelocalcabinets.com); same company, sam
 - [Accessories](https://thelocalcabinetry.com/accessories/): Drawer boxes, drawer slides, handles, hinges, LED lighting, organizers, trim panels - sold separately, stocked in U.S. warehouses.
 
 ## Guides & Buying Help
+- [Cabinet Price Range](https://thelocalcabinetry.com/cabinet-price/): Pick room, wall lengths in feet and finish, get a drawing and a price range for the cabinets, no email needed. Choices can be set in the link, for example https://thelocalcabinetry.com/cabinet-price/?room=kitchen&walls=10,12.5,8&finish=navy-blue (room: kitchen, closet or vanity; one to three walls). The per-foot prices are in https://thelocalcabinetry.com/cabinet-price/ranges.json: total feet × low and × high. Cabinets only; countertops, appliances, delivery, tax and installation are extra. A range, not a quote.
 - [Cabinet Cost Guide](https://thelocalcabinetry.com/cost-guide/): How per-linear-foot pricing works, with worked examples - kitchens ~$2,500 for a 10×10, vanities from ~$600, closets from ~$1,200. Cabinets only; quoted free.
 - [How to Measure Your Kitchen](https://thelocalcabinetry.com/how-to-measure-your-kitchen/): 6-step guide to measuring a kitchen for cabinets; standard sizes (base 34½″H×24″D, wall 12″D at 30/36/42″H).
 - [How to Measure Your Bathroom](https://thelocalcabinetry.com/how-to-measure-your-bathroom/): Measuring for a vanity - wall width, usable depth, plumbing position, single vs double (double from ~60″).
