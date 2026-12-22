@@ -1,6 +1,7 @@
 /* Chat bubble for thelocalcabinetry.com. One same-origin file: no third party, no cookie, no account.
  *
  *   <script src="/chat.js" defer data-label="Chat with us"></script>
+ *   data-only="chat": the button and the chat only, no bar, popup or contact band (checkout, booking and points pages, served by the ops app).
  *
  * It replaces the old floating contact link script. The corner button looks and sits the same (bottom right, dark navy pill,
  * chat-bubble icon) but opens a panel. Lines go to OUR server (same origin, /design/api/visit/*) and land with the team; the
@@ -1714,7 +1715,7 @@
     window.addEventListener('hashchange', resumeFromLink)   // the link pasted into a tab that is already on the site
     greet(); applyMode()
     if (state.id) { auto.probe = true; checkOnline(); state.timer = setTimeout(poll, 1200) }
-    annShow(); fsShow(); memberOffer(); catArm(); bandShow(); bfPopArm()
+    if (!(s && s.dataset && s.dataset.only === 'chat')) { annShow(); fsShow(); memberOffer(); catArm(); bandShow(); bfPopArm() }
 
     btn.addEventListener('click', function () { if (state.open) close(); else open() })
     if (window.__lcoQ) { window.__lcoQ = 0; open() }   // a tap that came before this file was ready
