@@ -5,13 +5,13 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 PHOTOS=os.path.join(HERE,'photos')
 CROP=json.load(open(os.path.join(HERE,'photo_crops.json')))
 LINES=[
- ('essential','Essential','Shaker door, framed cabinets, single package',[('SW','Shaker White'),('GR','Gray Shaker'),('SE','Shaker Espresso')]),
- ('classic','Classic','Raised panel door, framed cabinets, single package',[('AC','Aspen Charcoal'),('AW','Aspen White'),('CW','Charleston White')]),
+ ('essential','Essential','Shaker door, framed cabinets',[('SW','Shaker White'),('GR','Gray Shaker'),('SE','Shaker Espresso')]),
+ ('classic','Classic','Raised panel door, framed cabinets',[('AC','Aspen Charcoal'),('AW','Aspen White'),('CW','Charleston White')]),
  ('slim-shaker','Slim Shaker','Slim frame shaker door, framed cabinets',[('SDW','Slim Dove White'),('SWO','Slim White Oak'),('SAO','Slim Amber Oak'),('SIB','Slim Iron Black'),('SAG','Slim Aston Green')]),
- ('charm','Charm','Framed cabinets, single and two package',[('NB','Navy Blue'),('RW','Rustic Wood'),('SB','Sage Breeze'),('LG','Lunar Gray'),('AG','Aston Green'),('SA','Smokey Gray'),('TC','Treasure Chest'),('IB','Iron Black')]),
- ('double-shaker','Double Shaker','Double frame shaker door, framed cabinets, two package',[('DDW','Double Dove White'),('DSG','Double Smokey Gray')]),
- ('frameless','Frameless','Slab door, frameless cabinets, two package',[('OB','Oak Blonde'),('OS','Oak Shade'),('MB','Matte Black'),('MI','Matte Ivory'),('CG','Crystal Glass'),('MG','Midnight Glass'),('HW','High Glossy White'),('HG','High Glossy Gray')]),
- ('builder-grade','Builder Grade','Shaker door, framed cabinets, drop-ship',[('FW','Floral White'),('FG','Floral Gray'),('FE','Floral Espresso')]),
+ ('charm','Charm','Framed cabinets',[('NB','Navy Blue'),('RW','Rustic Wood'),('SB','Sage Breeze'),('LG','Lunar Gray'),('AG','Aston Green'),('SA','Smokey Gray'),('TC','Treasure Chest'),('IB','Iron Black')]),
+ ('double-shaker','Double Shaker','Double frame shaker door, framed cabinets',[('DDW','Double Dove White'),('DSG','Double Smokey Gray')]),
+ ('frameless','Frameless','Slab door, frameless cabinets',[('OB','Oak Blonde'),('OS','Oak Shade'),('MB','Matte Black'),('MI','Matte Ivory'),('CG','Crystal Glass'),('MG','Midnight Glass'),('HW','High Glossy White'),('HG','High Glossy Gray')]),
+ ('builder-grade','Builder Grade','Shaker door, framed cabinets',[('FW','Floral White'),('FG','Floral Gray'),('FE','Floral Espresso')]),
 ]
 RATIO=1.43
 def slug(name): return name.lower().replace(' ','-')
