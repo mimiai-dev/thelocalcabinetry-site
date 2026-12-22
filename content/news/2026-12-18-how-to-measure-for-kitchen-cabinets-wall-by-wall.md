@@ -2,17 +2,17 @@
 title: How to measure for kitchen cabinets: wall by wall
 description: How to measure for kitchen cabinets: walls, windows, doors, plumbing and outlets, plus the mistakes that make a cabinet not fit.
 date: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 author: The Local Cabinetry
 category: guides
 tags: [how to measure for kitchen cabinets, kitchen measuring, kitchen layout, RTA cabinets, kitchen remodel]
 keyword: how to measure for kitchen cabinets
 intent: how-to
 topic: measure-kitchen-cabinets
-hero: /installs/install-4.jpg
-hero_alt: Installed kitchen cabinets in a finished kitchen
-hero_w: 1500
-hero_h: 1000
+hero: /drawings/measure-kitchen-walls.png
+hero_alt: Drawing of one wall measured near the floor, halfway up and near the ceiling
+hero_w: 1800
+hero_h: 1200
 links: [kitchen, measure, design]
 draft: false
 facts_verified: true
@@ -51,6 +51,8 @@ Check the floor too. Lay a level on it and note any spots that dip or rise. Base
 
 Measure from the left-hand corner of the wall to the edge of the trim. Do not measure to the glass or the door itself.
 
+![Drawing of a wall with a window and a door, both measured from the same left-hand corner to the trim](/drawings/measure-openings-same-corner.svg){900x850}
+
 For a door:
 
 - Measure the width including the trim on both sides.
@@ -69,6 +71,8 @@ With more than one opening on a wall, measure each one from the same corner. Do 
 
 Measure from the left-hand corner to the center of each item. Center, not edge. That is where a cabinet cutout has to line up.
 
+![Drawing of an outlet, a drain and a gas line, measured from the corner to the center and up from the floor](/drawings/measure-pipes-and-outlets.svg){900x775}
+
 Mark these on your sketch:
 
 - Sink drain and water supply lines
@@ -83,6 +87,8 @@ Note appliance sizes as well. Write down the width, height and depth of the frid
 ## Check the aisles
 
 Once the wall numbers are down, look at the space between cabinet runs. Journal of Light Construction cites a federal housing standard of at least 40 inches between counters for one cook. It suggests 42 inches as a more comfortable target. For two cooks, the minimum is 48 inches. Open every door and drawer on your sketch. A dishwasher door or a fridge door can block a walkway that looks wide enough on paper.
+
+![Drawing of the aisle between a counter and an island: 40 inches for one cook, 42 is better, 48 for two cooks](/drawings/kitchen-aisle-width.svg){900x655}
 
 ## Mistakes that cause a cabinet not to fit
 
