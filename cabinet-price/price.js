@@ -134,7 +134,7 @@
       e.preventDefault();
       var f = $("cp-form"), msg = $("cp-msg"), go = $("cp-send"), r = T && s ? range(T, s) : null, d = new FormData(f), note = String(d.get("message") || "").trim();
       d.delete("zip");
-      d.set("message", [s ? words(s) : "", r ? "Range shown: " + usd(r.low) + " to " + usd(r.high) : "", "ZIP " + $("cp-zip").value.trim(), note].filter(Boolean).join("\n"));
+      d.set("message", [s ? words(s) : "", r ? "Shown on our price page: " + usd(r.low) + " to " + usd(r.high) : "", "ZIP " + $("cp-zip").value.trim(), note].filter(Boolean).join("\n"));
       go.disabled = true; msg.textContent = "Sending…";
       fetch("/api/inquiry", { method: "POST", body: d }).then(function (a) { return a.json(); }).then(function (a) {
         go.disabled = false;
