@@ -600,7 +600,7 @@
   // Our own local greeting, never sent to the server and never stored: the AI says so in its first words.
   function greet() {
     if (humanMode()) return   // the person path shows only the server's one ack line (owner 2026-10-20: no local line repeating it)
-    var met = false; try { met = !!state.id && localStorage.getItem('lco_ai_v1') !== state.id } catch (e) { /* storage blocked: a new visitor */ }
+    var met = false; try { met = !!state.id && localStorage.getItem('lco_ai_v1') !== state.id } catch (e) {}
     log.appendChild(row('us', "Hi, I'm " + (met ? 'Muse' : 'Larch') + ", the AI assistant for The Local Cabinetry, here with Hannah's team to help with layouts and pricing.", ''))
     var q = row('us', 'What are you planning: kitchen, vanity or closet?', '')
     log.appendChild(q)
