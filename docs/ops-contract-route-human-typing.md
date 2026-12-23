@@ -8,7 +8,7 @@ Status: PROPOSAL from the site dev (2026-10-19), to be confirmed or corrected by
 
 ## B. Route choice (AI assistant with 5% off, or a person)
 - The site has no `visit/start`. The widget sends `route: "ai" | "human"` on the FIRST `POST visit/message` of a conversation (next to `email` and `tz`, never later).
-- The contact form posts the radio as `reply_with` = `ai` | `person` to `POST /api/inquiry` (2026-10-23; it was `route` = `ai` | `human`, which ops still reads). Ops writes a `Reply with:` line on the form text, records the Muse choice for `ai` and human mode for `person`.
+- The contact form posts the radio as `reply_with` = `ai` | `person` to `POST /api/inquiry` (2026-10-23; it was `route` = `ai` | `human`, which ops still reads). Ops writes a `Reply with:` line on the form text, records the Larch choice for `ai` and human mode for `person`.
 - Questions for ops:
   1. What exactly is recorded for the 5%? Proposal: `route=ai` and `ai_comfort=ai_ok` on the thread, and the 5% applies only then.
   2. Does ops really apply the discount? The widget says "5% off when you continue with our AI assistant" only as the owner specified. If it is not recorded and honoured, a visitor is promised something nobody applies.
@@ -20,9 +20,9 @@ Status: PROPOSAL from the site dev (2026-10-19), to be confirmed or corrected by
 ## B3. One button, 5% on the AI path, three ways to a person (owner order 2026-10-21, task T-261020-5; replaces "No 5% wording in the chat")
 - One floating "Chat with us" button; the round WhatsApp corner bubble is gone (WhatsApp is inside the chat: header icon and the person path).
 - First screen: "AI assistant" ("Design and quotation, 5% off your order") or "Talk to a person" ("Email, WhatsApp or a call").
-- AI path: as before (email step, then the AI thread). The first `POST visit/message` carries `route: "ai"`; ops records the Muse choice on that line (ops PR "web chat: the AI path records the Muse 5% choice", `lib/muse.ts recordWebAiChoice`), so quotes carry "Muse 5% (AI sales rep)". That ops PR must merge before this widget goes live.
+- AI path: as before (email step, then the AI thread). The first `POST visit/message` carries `route: "ai"`; ops records the Larch choice on that line (ops PR "web chat: the AI path records the Larch 5% choice", `lib/muse.ts recordWebAiChoice`), so quotes carry "Larch 5% (AI sales rep)". That ops PR must merge before this widget goes live.
 - Person path: "Email us" (`route: "human"`: the email step, then this thread in human mode), "WhatsApp" (wa.me link, the existing number), "Call" (tel: link, the number from `site.config.json`). The two links send nothing from the chat.
-- Open: the contact form's `route=ai` radio ("AI assistant, 5% off your order") is posted to `/api/inquiry` but ops does not record a Muse choice from it today.
+- Open: the contact form's `route=ai` radio ("AI assistant, 5% off your order") is posted to `/api/inquiry` but ops does not record a Larch choice from it today.
 - The first `POST visit/message` carries `route`. Afterwards a small link ("Talk to a person" / "Back to AI assistant") calls `POST visit/mode {mode: "ai" | "human"}` and the server answers `{ok, mode}`; the mode is stored on the thread (`buyer_threads.human_mode`) and the book refuses AI drafts and auto-sends on it in code (gate 83).
 - Human mode on: the server writes one line, once per thread, "Thanks, a teammate will reply here shortly. You can also reach us on WhatsApp." It is NOT flagged `ack` in `visit/messages`, so the widget draws it.
 - The header shows "The Local Cabinetry" (never the AI as a person); its status line says "AI assistant" or "You are talking with a person".
@@ -37,7 +37,7 @@ Status: PROPOSAL from the site dev (2026-10-19), to be confirmed or corrected by
 
 ## C. Human mode (the owner answers live from Local Ops)
 1. **Lines**: lines typed by a person carry `by: "human"` and `name: "<first name>"` in `GET visit/messages`. The widget shows Hannah's "H" avatar and the first name for those lines, and the TLC/"M" avatar for assistant lines.
-2. **Mode**: `GET visit/messages` and the `POST visit/message` answer also carry `mode: "ai" | "human"` (conversation level). In human mode the widget says "You are talking with a person" and "A person from our team will reply here", shows no AI wording and no assistant typing dots. Absent means `ai`.
+2. **Mode**: `GET visit/messages` and the `POST visit/message` answer also carry `mode: "ai" | "human"` (conversation level). `GET visit/messages` also carries `ai_name: "Larch" | "Muse"`, the name this conversation knows the assistant by. In human mode the widget says "You are talking with a person" and "A person from our team will reply here", shows no AI wording and no assistant typing dots. Absent means `ai`.
 3. **Typing ping**: the Ops composer calls an Ops endpoint (desk-authenticated, not under `visit/*`), for example `POST /api/web/typing {thread, on: true}` about every 3 s while a person types. The visitor sees `typing: true` in `GET visit/messages` for 8 s after the last ping; the widget shows the dots and "Hannah is typing".
 4. **Delivery**: the widget polls `GET visit/messages` every 2 s while the panel is open and the thread is in human mode or a reply is owed, so a person's line is on screen in under 3 s. A server-sent stream (`GET visit/stream?after=N`, `text/event-stream`) is possible if ops prefers; polling stays the fallback.
 5. **Read receipts**: `POST visit/seen {seq}` (already built in PR #44) is the "visitor saw it" signal the composer can show.

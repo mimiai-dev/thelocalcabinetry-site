@@ -598,9 +598,14 @@
     if (c && c.textContent !== caption) { c.textContent = caption; state.typing.setAttribute('aria-label', caption) }
   }
   // Our own local greeting, never sent to the server and never stored: the AI says so in its first words.
+  function aiName() { return state.id ? state.aiName || '' : 'Larch' }
+  var aiLines = []
+  function aiSay(n, f) { aiLines.push([n, f]); n.textContent = f(aiName()) }
+  function setAiName(n) { state.aiName = n; aiLines.forEach(function (x) { x[0].textContent = x[1](aiName()) }) }
   function greet() {
     if (humanMode()) return   // the person path shows only the server's one ack line (owner 2026-10-20: no local line repeating it)
-    log.appendChild(row('us', "Hi, I'm Muse, the AI assistant for The Local Cabinetry, here with Hannah's team to help with layouts and pricing.", ''))
+    var hi = row('us', '', ''); log.appendChild(hi)
+    aiSay(hi.querySelector('.lcochat-m') || hi, function (n) { return "Hi, I'm " + (n ? n + ', ' : '') + "the AI assistant for The Local Cabinetry, here with Hannah's team to help with layouts and pricing." })
     var q = row('us', 'What are you planning: kitchen, vanity or closet?', '')
     log.appendChild(q)
     // The server never sends the first set: the widget offers the rooms itself, but only for a NEW conversation (a returning visitor sees the thread instead).
@@ -834,6 +839,7 @@
   function applyAnswer(j) {
     showErr('')
     if (j.mode === 'human' || j.mode === 'ai') applyMode(j.mode)
+    if (j.ai_name === 'Muse' || j.ai_name === 'Larch') setAiName(j.ai_name)
     var fresh = (j.messages || []).length
     var usBefore = state.maxUs || 0
     ;(j.messages || []).forEach(addMsg)
@@ -1289,7 +1295,7 @@
   }
 
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
-  // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
+  // focus, 3-5 s after load) offers the chat's AI path (Larch, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
   // the x / Escape / a click outside close it for that page only, "Don't show again today" from the second display of the day hides it until the end of the
   // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once
   // the step is passed); a chat that is not known to be with the AI (a person may be answering) gets it in the box, for the visitor to send.
@@ -1311,7 +1317,8 @@
     var h = el('h2', '', 'Plan your kitchen with us'); h.id = 'lcobf-h'; top.appendChild(h)
     var x = el('button', 'lcobf-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-track', 'aipop-x')
     var body = el('div', 'lcobf-body')
-    body.appendChild(el('p', '', 'Talk with Muse, our AI designer (5% off your order), or leave your details for a person on our team.'))
+    var line = el('p', ''); body.appendChild(line)
+    aiSay(line, function (n) { return 'Talk with ' + (n ? n + ', ' : '') + 'our AI designer (5% off your order), or leave your details for a person on our team.' })
     var form = el('form', 'lcobf-f'); form.noValidate = true; form.method = 'POST'; form.action = INQUIRY; form.setAttribute('data-track', 'aipop-form')
     var pick = el('fieldset', 'lcobf-pick'); pick.appendChild(el('legend', '', 'How would you like to talk to us?'))
     function choice(val, text) {
@@ -1326,13 +1333,14 @@
     lcoField(who, 'Phone', 'phone', 'tel', true)
     form.appendChild(who)
     var ask = lcoField(form, 'What would you like to build?', 'message', 'text'); ask.required = false; ask.maxLength = MAX_TEXT; ask.autocomplete = 'off'; ask.placeholder = 'A kitchen, a vanity, a closet...'
-    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; form.appendChild(go)
+    var go = el('button', 'lcof-go'); go.type = 'submit'; form.appendChild(go)
     var msg = el('p', 'lcof-msg'); msg.setAttribute('role', 'alert'); form.appendChild(msg)
     function setWho() {
       var me = rMe.checked; who.style.display = me ? '' : 'none'
       Array.prototype.forEach.call(who.querySelectorAll('input'), function (i) { i.disabled = !me })
-      go.textContent = me ? 'Send' : 'Chat with Muse'; go.setAttribute('data-track', me ? 'aipop-send' : 'aipop-chat'); msg.textContent = ''
+      setAiName(state.aiName || ''); go.setAttribute('data-track', me ? 'aipop-send' : 'aipop-chat'); msg.textContent = ''
     }
+    aiSay(go, function (n) { return rMe.checked ? 'Send' : 'Chat with ' + (n || 'our AI designer') })
     rAi.addEventListener('change', setWho); rMe.addEventListener('change', setWho); setWho()
     form.addEventListener('submit', function (e) {
       e.preventDefault()
@@ -1537,7 +1545,7 @@
       .then(function (r) { return r.json().catch(function () { return {} }).then(function (j) { return { s: r.status, j: j } }) })
       .then(function (x) {
         if (x.s === 200 && x.j && x.j.ok && /^[0-9a-f]{32}$/.test(String(x.j.conversation || ''))) {
-          state.id = x.j.conversation; state.last = 0; state.seen = {}; state.lastFrom = ''; state.maxUs = 0; state.seenSent = 0; auto.armed = false; auto.upto = 0; remember()
+          state.id = x.j.conversation; setAiName(''); state.last = 0; state.seen = {}; state.lastFrom = ''; state.maxUs = 0; state.seenSent = 0; auto.armed = false; auto.upto = 0; remember()
           clearChips(); setPhoto(); applyGate(); open(); return
         }
         if (x.s === 429) return   // slow down: leave everything as it is
