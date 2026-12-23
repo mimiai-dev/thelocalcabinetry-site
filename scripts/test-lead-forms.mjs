@@ -251,8 +251,8 @@ async function main() {
     const ai = await ev(`(() => { const p = ${pop}; if (!p) return null; return { n: document.querySelectorAll('.lcobf').length, ai: p.classList.contains('lcobf-ai'), role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'),
       label: document.getElementById(p.getAttribute('aria-labelledby'))?.textContent, line: p.querySelector('.lcobf-body > p')?.textContent, buttons: [...p.querySelectorAll('button')].map((b) => b.textContent),
       inputs: [...p.querySelectorAll('input')].map((i) => i.name + ':' + i.type), focus: p.contains(document.activeElement), field: document.activeElement && document.activeElement.tagName, off: localStorage.getItem('${AIOFF}') } })()`)
-    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Design your kitchen with our AI assistant' && ai.line === '5% off your order when you plan it with Muse, our AI designer.'
-      && ai.buttons.join('|') === 'Chat with Muse|×' && ai.inputs.join('|') === 'message:text' && ai.focus && ai.field !== 'INPUT' && ai.off === null, 'AI offer at 3 s (#6372): the title, the Muse 5% line, a box to type in, the button and the x, no "Don\'t show again today" on the first display, nothing stored as off', `(${JSON.stringify(ai)})`)
+    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Design your kitchen with our AI assistant' && ai.line === '5% off your order when you plan it with Larch, our AI designer.'
+      && ai.buttons.join('|') === 'Chat with Larch|×' && ai.inputs.join('|') === 'message:text' && ai.focus && ai.field !== 'INPUT' && ai.off === null, 'AI offer at 3 s (#6372): the title, the Larch 5% line, a box to type in, the button and the x, no "Don\'t show again today" on the first display, nothing stored as off', `(${JSON.stringify(ai)})`)
     const AITEXT = ['.lcobf-top h2', '.lcobf-body > p', '.lcobf .lcof-go']
     await ev(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 }); true`)
     const ac0 = await contrast(AITEXT)

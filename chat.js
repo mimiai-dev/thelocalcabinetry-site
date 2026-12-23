@@ -600,7 +600,7 @@
   // Our own local greeting, never sent to the server and never stored: the AI says so in its first words.
   function greet() {
     if (humanMode()) return   // the person path shows only the server's one ack line (owner 2026-10-20: no local line repeating it)
-    log.appendChild(row('us', "Hi, I'm Muse, the AI assistant for The Local Cabinetry, here with Hannah's team to help with layouts and pricing.", ''))
+    log.appendChild(row('us', "Hi, I'm Larch, the AI assistant for The Local Cabinetry, here with Hannah's team to help with layouts and pricing.", ''))
     var q = row('us', 'What are you planning: kitchen, vanity or closet?', '')
     log.appendChild(q)
     // The server never sends the first set: the widget offers the rooms itself, but only for a NEW conversation (a returning visitor sees the thread instead).
@@ -1289,7 +1289,7 @@
   }
 
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
-  // focus, 3-5 s after load) offers the chat's AI path (Muse, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
+  // focus, 3-5 s after load) offers the chat's AI path (Larch, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
   // the x / Escape / a click outside close it for that page only, "Don't show again today" from the second display of the day hides it until the end of the
   // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once
   // the step is passed); a chat that is not known to be with the AI (a person may be answering) gets it in the box, for the visitor to send.
@@ -1311,7 +1311,7 @@
     var h = el('h2', '', 'Plan your kitchen with us'); h.id = 'lcobf-h'; top.appendChild(h)
     var x = el('button', 'lcobf-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-track', 'aipop-x')
     var body = el('div', 'lcobf-body')
-    body.appendChild(el('p', '', 'Talk with Muse, our AI designer (5% off your order), or leave your details for a person on our team.'))
+    body.appendChild(el('p', '', 'Talk with Larch, our AI designer (5% off your order), or leave your details for a person on our team.'))
     var form = el('form', 'lcobf-f'); form.noValidate = true; form.method = 'POST'; form.action = INQUIRY; form.setAttribute('data-track', 'aipop-form')
     var pick = el('fieldset', 'lcobf-pick'); pick.appendChild(el('legend', '', 'How would you like to talk to us?'))
     function choice(val, text) {
@@ -1326,12 +1326,12 @@
     lcoField(who, 'Phone', 'phone', 'tel', true)
     form.appendChild(who)
     var ask = lcoField(form, 'What would you like to build?', 'message', 'text'); ask.required = false; ask.maxLength = MAX_TEXT; ask.autocomplete = 'off'; ask.placeholder = 'A kitchen, a vanity, a closet...'
-    var go = el('button', 'lcof-go', 'Chat with Muse'); go.type = 'submit'; form.appendChild(go)
+    var go = el('button', 'lcof-go', 'Chat with Larch'); go.type = 'submit'; form.appendChild(go)
     var msg = el('p', 'lcof-msg'); msg.setAttribute('role', 'alert'); form.appendChild(msg)
     function setWho() {
       var me = rMe.checked; who.style.display = me ? '' : 'none'
       Array.prototype.forEach.call(who.querySelectorAll('input'), function (i) { i.disabled = !me })
-      go.textContent = me ? 'Send' : 'Chat with Muse'; go.setAttribute('data-track', me ? 'aipop-send' : 'aipop-chat'); msg.textContent = ''
+      go.textContent = me ? 'Send' : 'Chat with Larch'; go.setAttribute('data-track', me ? 'aipop-send' : 'aipop-chat'); msg.textContent = ''
     }
     rAi.addEventListener('change', setWho); rMe.addEventListener('change', setWho); setWho()
     form.addEventListener('submit', function (e) {
