@@ -868,7 +868,7 @@
   function applyAnswer(j) {
     showErr('')
     if (j.mode === 'human' || j.mode === 'ai') applyMode(j.mode)
-    if (j.ai_name) setAiName(j.ai_name === 'Muse' ? 'Muse' : 'Selene')
+    if (j.ai_name) setAiName('Selene')
     var fresh = (j.messages || []).length
     var usBefore = state.maxUs || 0
     ;(j.messages || []).forEach(addMsg)
