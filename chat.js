@@ -137,9 +137,10 @@
     if (text != null) n.textContent = text
     return n
   }
-  function selene() {
-    var i = el('i', 'sface'), xmas = new Date().getMonth() === 11; i.setAttribute('aria-hidden', 'true')
-    i.innerHTML = '<svg viewBox="68 -26 376 412"><defs><clipPath id="sfc"><circle cx="256" cy="198" r="186"/></clipPath></defs><circle cx="256" cy="198" r="186" fill="#c8f53c"/><g clip-path="url(#sfc)"><path d="M226 320H286V398Q256 416 226 398Z" fill="#e6bfa9"/><path d="M66 516C106 442 168 420 206 404L256 516 306 404C346 420 406 442 446 516Z" fill="#222a3c"/><path d="M232 394L256 408 280 394 306 406 256 516 206 406Z" fill="#fafafe"/><path d="M208 404L168 427 151 516H254ZM304 404L345 427 361 516H258Z" fill="#323b50"/></g><g class="sface-h"><ellipse cx="256" cy="78" rx="50" ry="40" fill="#3b261e"/><path d="M150 208C150 134 196 87 256 87S362 134 362 208C362 246 354 276 338 300H174C158 276 150 246 150 208Z" fill="#3b261e"/><path d="M166 226L200 160 262 136 270 157 338 196 346 232C346 300 306 350 256 350S166 300 166 226Z" fill="#f6dac8"/><path d="M262 136L307 151 338 196 270 157Z" fill="#5f3c2c"/><circle cx="166" cy="296" r="6.500" fill="#f2dd9a"/><circle cx="346" cy="296" r="6.500" fill="#f2dd9a"/><ellipse cx="207" cy="295" rx="15" ry="11" fill="#f3c3b4" opacity=".8"/><ellipse cx="307" cy="295" rx="15" ry="11" fill="#f3c3b4" opacity=".8"/><path d="M249 286q7 12 14 0" fill="none" stroke="#e0b09a" stroke-width="3" stroke-linecap="round"/><path class="brow l" d="M205 227q15-8 34-2" fill="none" stroke="#4a2e24" stroke-width="3.500" stroke-linecap="round"/><path class="brow r" d="M273 225q19-6 34 2" fill="none" stroke="#4a2e24" stroke-width="3.500" stroke-linecap="round"/><g class="lid"><ellipse cx="222" cy="253" rx="18" ry="13" fill="#fff"/><g class="eyes"><circle cx="222" cy="253" r="10.500" fill="#6b4a3c"/><circle cx="222" cy="253" r="5.500" fill="#1d2430"/><circle cx="219" cy="248" r="2.800" fill="#fff"/></g><path d="M203 246q19-13 38 0" fill="none" stroke="#3b261e" stroke-width="4" stroke-linecap="round"/></g><g class="lid"><ellipse cx="290" cy="253" rx="18" ry="13" fill="#fff"/><g class="eyes"><circle cx="290" cy="253" r="10.500" fill="#6b4a3c"/><circle cx="290" cy="253" r="5.500" fill="#1d2430"/><circle cx="287" cy="248" r="2.800" fill="#fff"/></g><path d="M271 246q19-13 38 0" fill="none" stroke="#3b261e" stroke-width="4" stroke-linecap="round"/></g><g fill="none" stroke="#16202b" stroke-width="5"><rect x="192" y="233" width="60" height="40" rx="10"/><rect x="260" y="233" width="60" height="40" rx="10"/><path d="M252 246h8M192 244l-22-8M320 244l22-8" stroke-linecap="round"/></g><path class="smile" d="M234 315h44q-4 13-22 13t-22-13Z" fill="#c23b4e" stroke="#9c2a3c" stroke-width="2" stroke-linejoin="round"/>' + (xmas ? '<g class="xmas"><path d="M192 104C182 58 158 32 128 8M174 54L128 60M152 28L160-14M320 104C330 58 354 32 384 8M338 54L384 60M360 28L352-14" fill="none" stroke="#8a5a34" stroke-width="14" stroke-linecap="round"/><ellipse cx="142" cy="120" rx="35" ry="18" transform="rotate(22 142 120)" fill="#8a5a34"/><ellipse cx="142" cy="120" rx="21" ry="10" transform="rotate(22 142 120)" fill="#e9b79a"/><ellipse cx="370" cy="120" rx="35" ry="18" transform="rotate(-22 370 120)" fill="#8a5a34"/><ellipse cx="370" cy="120" rx="21" ry="10" transform="rotate(-22 370 120)" fill="#e9b79a"/><path d="M166 142Q256 62 346 142" fill="none" stroke="#d0312d" stroke-width="13" stroke-linecap="round"/><circle cx="256" cy="103" r="13" fill="#f3c33c"/></g>' : '') + '</g></svg>'
+  var faceN = 0
+  function selene(cls) {
+    var i = el('i', 'sface' + (cls ? ' ' + cls : '')), cp = 'sfc' + (++faceN), xmas = new Date().getMonth() === 11; i.setAttribute('aria-hidden', 'true')
+    i.innerHTML = '<svg viewBox="68 -26 376 412"><defs><clipPath id="' + cp + '"><circle cx="256" cy="198" r="186"/></clipPath></defs><circle cx="256" cy="198" r="186" fill="#c8f53c"/><g clip-path="url(#' + cp + ')"><path d="M226 320H286V398Q256 416 226 398Z" fill="#e6bfa9"/><path d="M66 516C106 442 168 420 206 404L256 516 306 404C346 420 406 442 446 516Z" fill="#222a3c"/><path d="M232 394L256 408 280 394 306 406 256 516 206 406Z" fill="#fafafe"/><path d="M208 404L168 427 151 516H254ZM304 404L345 427 361 516H258Z" fill="#323b50"/></g><g class="sface-h"><ellipse cx="256" cy="78" rx="50" ry="40" fill="#3b261e"/><path d="M150 208C150 134 196 87 256 87S362 134 362 208C362 246 354 276 338 300H174C158 276 150 246 150 208Z" fill="#3b261e"/><path d="M166 226L200 160 262 136 270 157 338 196 346 232C346 300 306 350 256 350S166 300 166 226Z" fill="#f6dac8"/><path d="M262 136L307 151 338 196 270 157Z" fill="#5f3c2c"/><circle cx="166" cy="296" r="6.500" fill="#f2dd9a"/><circle cx="346" cy="296" r="6.500" fill="#f2dd9a"/><ellipse cx="207" cy="295" rx="15" ry="11" fill="#f3c3b4" opacity=".8"/><ellipse cx="307" cy="295" rx="15" ry="11" fill="#f3c3b4" opacity=".8"/><path d="M249 286q7 12 14 0" fill="none" stroke="#e0b09a" stroke-width="3" stroke-linecap="round"/><path class="brow l" d="M205 227q15-8 34-2" fill="none" stroke="#4a2e24" stroke-width="3.500" stroke-linecap="round"/><path class="brow r" d="M273 225q19-6 34 2" fill="none" stroke="#4a2e24" stroke-width="3.500" stroke-linecap="round"/><g class="lid"><ellipse cx="222" cy="253" rx="18" ry="13" fill="#fff"/><g class="eyes"><circle cx="222" cy="253" r="10.500" fill="#6b4a3c"/><circle cx="222" cy="253" r="5.500" fill="#1d2430"/><circle cx="219" cy="248" r="2.800" fill="#fff"/></g><path d="M203 246q19-13 38 0" fill="none" stroke="#3b261e" stroke-width="4" stroke-linecap="round"/></g><g class="lid"><ellipse cx="290" cy="253" rx="18" ry="13" fill="#fff"/><g class="eyes"><circle cx="290" cy="253" r="10.500" fill="#6b4a3c"/><circle cx="290" cy="253" r="5.500" fill="#1d2430"/><circle cx="287" cy="248" r="2.800" fill="#fff"/></g><path d="M271 246q19-13 38 0" fill="none" stroke="#3b261e" stroke-width="4" stroke-linecap="round"/></g><g fill="none" stroke="#16202b" stroke-width="5"><rect x="192" y="233" width="60" height="40" rx="10"/><rect x="260" y="233" width="60" height="40" rx="10"/><path d="M252 246h8M192 244l-22-8M320 244l22-8" stroke-linecap="round"/></g><path class="smile" d="M234 315h44q-4 13-22 13t-22-13Z" fill="#c23b4e" stroke="#9c2a3c" stroke-width="2" stroke-linejoin="round"/><g class="open"><path d="M109 141h22c0 9-5 14-11 14s-11-5-11-14Z" fill="#8c2b2b"/><path d="M112 141h16v3h-16Z" fill="#fff"/></g><path class="extra grin" d="M106 140h28c0 10-6 15-14 15s-14-5-14-15Z" fill="#fff" stroke="#b5433f" stroke-width="3" stroke-linejoin="round"/>' + (xmas ? '<g class="xmas"><path d="M192 104C182 58 158 32 128 8M174 54L128 60M152 28L160-14M320 104C330 58 354 32 384 8M338 54L384 60M360 28L352-14" fill="none" stroke="#8a5a34" stroke-width="14" stroke-linecap="round"/><ellipse cx="142" cy="120" rx="35" ry="18" transform="rotate(22 142 120)" fill="#8a5a34"/><ellipse cx="142" cy="120" rx="21" ry="10" transform="rotate(22 142 120)" fill="#e9b79a"/><ellipse cx="370" cy="120" rx="35" ry="18" transform="rotate(-22 370 120)" fill="#8a5a34"/><ellipse cx="370" cy="120" rx="21" ry="10" transform="rotate(-22 370 120)" fill="#e9b79a"/><path d="M166 142Q256 62 346 142" fill="none" stroke="#d0312d" stroke-width="13" stroke-linecap="round"/><circle cx="256" cy="103" r="13" fill="#f3c33c"/></g>' : '') + '</g><g class="extra dots" fill="#14263a"><circle cx="186" cy="76" r="5"/><circle cx="197" cy="91" r="5"/><circle cx="201" cy="109" r="5"/></g><g class="extra spark" fill="#fff" stroke="#14263a" stroke-width="2"><path d="M46 60l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/><path d="M200 84l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path d="M190 28l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g></svg>'
     return i
   }
   function svg(d) {
@@ -157,11 +158,17 @@
     '.lcochat-btn:hover{background:#14365a}',
     '.lcochat-btn svg{flex:0 0 18px}',
     '.sface{flex:0 0 44px;width:44px;height:51px;margin:-14px 2px 0 0;display:block}',
+    '.sface .open,.sface .extra{opacity:0}.sface.talk .open,.sface.think .dots,.sface.done .grin,.sface.done .spark{opacity:1}.sface.talk .smile,.sface.done .smile{opacity:0}',
+    '.sface svg{display:block;width:100%;height:100%;overflow:visible}.sface-top{display:flex;align-items:center;gap:16px}.sface-pop{flex:0 0 72px;width:72px;height:79px;margin:0}',
+    '.sface-av{flex:0 0 40px;width:40px;height:44px;margin:0}.sface-av:not(.live) *{animation:none}',
+    '.sface.think .eyes{translate:5px -3px}.sface.think .brow.r{translate:0 -8px}.sface.listen .sface-h{rotate:-6deg}.sface .dots circle,.sface .spark path,.sface .open{transform-box:fill-box;transform-origin:center}',
+    '.sface.think .dots circle{animation:sfdot 1.2s infinite}.sface.think .dots circle:nth-child(2){animation-delay:.2s}.sface.think .dots circle:nth-child(3){animation-delay:.4s}.sface.talk .open{animation:sftalk .42s ease-in-out infinite alternate}.sface.done .spark path{animation:sfpop 1.1s ease-out infinite}',
+    '@keyframes sfdot{0%,60%,100%{transform:none}30%{transform:translateY(-18px)}}@keyframes sftalk{0%{transform:scale(.8,.3)}60%{transform:scale(1.05,1)}100%{transform:scale(.9,.6)}}@keyframes sfpop{0%{transform:scale(0)}50%{transform:scale(1.15)}100%{transform:scale(0)}}',
     'button.lcochat-btn .sface svg{display:block!important;width:100%;height:100%;overflow:visible}',
     'button.lcochat-btn.lcochat-sm .sface{flex-basis:50px;width:50px;height:58px;margin:-8px 0 0}',
     '.sface-h{transform-origin:256px 390px;animation:sfsway 5s ease-in-out infinite}.sface .lid{transform-box:fill-box;transform-origin:center;animation:sfblink 4.6s infinite}',
     '@keyframes sfsway{0%,70%,100%{transform:none}76%{transform:rotate(-7deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}@keyframes sfblink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}',
-    '@media (prefers-reduced-motion:reduce){.sface-h,.sface .lid{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){.sface *{animation:none!important}}',
     // never over content: the pill sits above the iPhone home bar, the page ends with room for it, and it turns into a round
     // icon button (same aria-label, same tap) while text or a link is under it. "button." beats the pages' inline placeholder style.
     'button.lcochat-btn{bottom:calc(16px + env(safe-area-inset-bottom))}',
@@ -466,7 +473,7 @@
   function applyMode(m) {
     if (m) state.mode = m
     var h = humanMode()
-    if (modeLine) { modeLine.textContent = h ? 'You are talking with a person' : 'AI-powered design'; modeLine.classList.toggle('ai', !h); modeLine.hidden = !state.id && !state.route; modeLine.style.display = modeLine.hidden ? 'none' : '' }   // .lcochat-st is display:flex, which beats [hidden]
+    if (modeLine) { modeLine.textContent = h ? 'You are talking with a person' : aiName() + ', AI assistant'; modeLine.classList.toggle('ai', !h); modeLine.hidden = !state.id && !state.route; modeLine.style.display = modeLine.hidden ? 'none' : '' }   // .lcochat-st is display:flex, which beats [hidden]
     paintRoute(); paintMail()
   }
   var gate, gateIn, gateGo, gateMsg
@@ -502,7 +509,7 @@
     showErr(msg || 'Chat is not available right now. You can still open the full design tool and leave a message there.')
   }
 
-  function avatar(sm) { var i = el('img', 'lcochat-av' + (sm ? ' sm' : '')); i.src = MARK; i.alt = ''; i.width = i.height = sm ? 32 : 40; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); return i }
+  function avatar(sm, ai) { if (ai && !humanMode()) return selene('sface-av'); var i = el('img', 'lcochat-av' + (sm ? ' sm' : '')); i.src = MARK; i.alt = ''; i.width = i.height = sm ? 32 : 40; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); return i }
   function stamp(v) {
     var d = toDate(v)
     var h = d.getHours(), m = d.getMinutes()
@@ -595,13 +602,22 @@
   }
   // Honest typing (owner 2026-10-21): the dots show ONLY while the server says a reply is really being written (typing: true on
   // GET visit/messages), and go when it says typing: false or the reply lands. No timer ever starts or keeps them.
-  function showTyping(caption) {
+  function showTyping(caption, person) {
     hideTyping(); state.humanTyping = true
     var r = el('div', 'lcochat-r us lcochat-typing'); r.setAttribute('aria-label', caption || T.typingUs)
-    r.appendChild(avatar(true, true))
+    r.appendChild(avatar(true, !person))
     var c = el('div', 'lcochat-c')
     var b = el('div', 'lcochat-m'); b.appendChild(el('i')); b.appendChild(el('i')); b.appendChild(el('i'))
-    c.appendChild(b); c.appendChild(el('div', 'lcochat-still lcochat-tcap', caption || T.typingUs)); r.appendChild(c); log.appendChild(r); state.typing = r; scrollDown()
+    c.appendChild(b); c.appendChild(el('div', 'lcochat-still lcochat-tcap', caption || T.typingUs)); r.appendChild(c); log.appendChild(r); state.typing = r; face(); scrollDown()
+  }
+  var faceT = 0, faceM = ''
+  function face(m, ms) {
+    if (m) { clearTimeout(faceT); faceM = m; faceT = setTimeout(function () { faceM = ''; face() }, ms) }
+    if (!log) return
+    var rows = log.querySelectorAll('.us'), last = rows[rows.length - 1]
+    Array.prototype.forEach.call(log.querySelectorAll('.sface-av'), function (x) {
+      x.className = 'sface sface-av' + (x.parentNode === last ? ' live ' + (faceM || (state.typing ? 'think' : ta && ta.value ? 'listen' : 'idle')) : '')
+    })
   }
   function setTypingCaption(caption) {
     if (!state.typing) return
@@ -609,10 +625,10 @@
     if (c && c.textContent !== caption) { c.textContent = caption; state.typing.setAttribute('aria-label', caption) }
   }
   // Our own local greeting, never sent to the server and never stored: the AI says so in its first words.
-  function aiName() { return state.id ? state.aiName || '' : 'Larch' }
+  function aiName() { return state.id && state.aiName || 'Selene' }
   var aiLines = []
   function aiSay(n, f) { aiLines.push([n, f]); n.textContent = f(aiName()) }
-  function setAiName(n) { state.aiName = n; aiLines.forEach(function (x) { x[0].textContent = x[1](aiName()) }) }
+  function setAiName(n) { state.aiName = n; if (modeLine && !humanMode()) modeLine.textContent = aiName() + ', AI assistant'; aiLines.forEach(function (x) { x[0].textContent = x[1](aiName()) }) }
   function greet() {
     if (humanMode()) return   // the person path shows only the server's one ack line (owner 2026-10-20: no local line repeating it)
     var hi = row('us', '', ''); log.appendChild(hi)
@@ -731,6 +747,8 @@
     if (from === 'you') r.setAttribute('data-seq', String(m.seq))
     var nearEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 160   // measured before the line goes in: a tall line (picture chips) still follows the reader down
     if (state.typing) log.insertBefore(r, state.typing); else log.appendChild(r)
+    var drew = from === 'us' && (m.files || []).some(function (f) { return /^image\//.test(f.type || '') })
+    if (from === 'us' && Date.now() - toDate(at).getTime() < 15000) face(drew ? 'done' : 'talk', drew ? 3000 : 2000); else face()
     state.lastFrom = from
     if (from === 'us') { if (Array.isArray(m.chips) && m.chips.length) renderChips(r, m.chips); if (m.upload === true) hotUpload(true); if (m.link) renderGuide(r, m.link) }
     if (nearEnd) scrollDown()
@@ -850,7 +868,7 @@
   function applyAnswer(j) {
     showErr('')
     if (j.mode === 'human' || j.mode === 'ai') applyMode(j.mode)
-    if (j.ai_name === 'Muse' || j.ai_name === 'Larch') setAiName(j.ai_name)
+    if (/^(Muse|Larch|Selene)$/.test(j.ai_name)) setAiName(j.ai_name === 'Muse' ? 'Muse' : 'Selene')
     var fresh = (j.messages || []).length
     var usBefore = state.maxUs || 0
     ;(j.messages || []).forEach(addMsg)
@@ -861,7 +879,7 @@
     // the real step while a reply is owed (server `working`: reading, checking your sizes, drawing, rendering the 3D view …; owner 2026-10-24, T-261024-11) is the typing line's words
     var step = j.working && typeof j.working.text === 'string' ? j.working.text.slice(0, 80) : ''
     var cap = j.typing_name ? String(j.typing_name).slice(0, 30) + ' ' + T.typing : (step || T.typingUs)
-    if ((j.typing === true || step) && !state.humanTyping) showTyping(cap)
+    if ((j.typing === true || step) && !state.humanTyping) showTyping(cap, !!j.typing_name)
     else if ((j.typing === true || step) && state.typing && !state.drawQ) setTypingCaption(cap)
     else if (j.typing !== true && !step && state.humanTyping && !state.drawQ) hideTyping()   // a scripted reply still pausing keeps its typing line
     maybeSeen()
@@ -1306,7 +1324,7 @@
   }
 
   // The AI assistant offer (owner 2026-12-05: "where's the modal on thelocalcabinetry.com? talk with AI 5% off"): after Black Friday, the same popup (look, slow entrance,
-  // focus, 3-5 s after load) offers the chat's AI path (Larch, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
+  // focus, 3-5 s after load) offers the chat's AI path (Selene, 5% off), with no end date, and shows like the Black Friday one did (owner 2026-12-06, #6372): every page load,
   // the x / Escape / a click outside close it for that page only, "Don't show again today" from the second display of the day hides it until the end of the
   // visitor's local day; so does using it (as a sent form did). A box to type in: what is typed opens the chat on the AI path and is sent there (behind the email step: sent once
   // the step is passed); a chat that is not known to be with the AI (a person may be answering) gets it in the box, for the visitor to send.
@@ -1325,7 +1343,7 @@
     bfp = el('div', 'lcobf lcobf-ai'); bfp.setAttribute('role', 'dialog'); bfp.setAttribute('aria-modal', 'true'); bfp.setAttribute('aria-labelledby', 'lcobf-h')
     var card = el('div', 'lcobf-card'); card.tabIndex = -1
     var top = el('div', 'lcobf-top')
-    var h = el('h2', '', 'Plan your kitchen with us'); h.id = 'lcobf-h'; top.appendChild(h)
+    var h = el('h2', '', 'Plan your kitchen with us'); h.id = 'lcobf-h'; top.classList.add('sface-top'); top.appendChild(selene('sface-pop')); top.appendChild(h)
     var x = el('button', 'lcobf-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-track', 'aipop-x')
     var body = el('div', 'lcobf-body')
     var line = el('p', ''); body.appendChild(line)
@@ -1336,7 +1354,7 @@
       var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'reply_with'; r.value = val; r.setAttribute('data-track', 'aipop-pick-' + val)
       l.appendChild(r); l.appendChild(document.createTextNode(' ' + text)); pick.appendChild(l); return r
     }
-    var rAi = choice('ai', 'AI assistant, 5% off'), rMe = choice('person', 'A person')
+    var rAi = choice('ai', 'Selene, AI assistant'), rMe = choice('person', 'A person')
     rAi.checked = true; form.appendChild(pick)
     var who = el('div', 'lcobf-who')
     lcoField(who, 'Name', 'name', 'text')
@@ -1478,7 +1496,7 @@
     }
     if (p) {
       routeBox.appendChild(el('h3', '', 'How would you like to chat?'))
-      routeBox.appendChild(opt('ai', ico('M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1'), 'AI assistant', 'Design and quotation, 5% off your order'))
+      routeBox.appendChild(opt('ai', ico('M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1'), 'Selene, AI assistant', 'Design and quotation, 5% off your order'))
       var pb = el('button', 'lcoroute-b human'); pb.type = 'button'; pb.setAttribute('data-track', 'route-person')
       pb.appendChild(icoBox(ico('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'))); var pt = el('span', 'lcoroute-t'); pt.appendChild(el('b', '', 'Talk to a person')); pt.appendChild(el('small', '', 'Email, WhatsApp or a call')); pb.appendChild(pt)
       pb.addEventListener('click', function () { state.person = true; paintRoute(); var f = routeBox.querySelector('.lcoroute-b'); if (f && lastPtr !== 'touch') f.focus() })
@@ -1673,7 +1691,7 @@
     panel = el('div', 'lcochat-panel'); panel.hidden = true
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with The Local Cabinetry')
     var head = el('div', 'lcochat-head')
-    headAv = avatar(false, true); head.appendChild(headAv)
+    headAv = avatar(false); head.appendChild(headAv)
     var who = el('div', 'lcochat-who')
     who.appendChild(el('h2', '', 'The Local Cabinetry'))
     var st = el('div', 'lcochat-st'); dot = el('span', 'lcochat-dot'); stText = el('span', '', 'Online'); st.appendChild(dot); st.appendChild(stText)
@@ -1748,7 +1766,7 @@
     x.addEventListener('click', close)
     sendB.addEventListener('click', send)
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send() } })
-    ta.addEventListener('input', grow)
+    ta.addEventListener('input', grow); ta.addEventListener('input', function () { face() })
     photoIn.addEventListener('change', pickPhoto)
     panel.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.stopPropagation(); if (state.peekClose) { state.peekClose(); return } close(); return }

@@ -250,9 +250,9 @@ async function main() {
     await sleep(1400)
     const ai = await ev(`(() => { const p = ${pop}; if (!p) return null; return { n: document.querySelectorAll('.lcobf').length, ai: p.classList.contains('lcobf-ai'), role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'),
       label: document.getElementById(p.getAttribute('aria-labelledby'))?.textContent, line: p.querySelector('.lcobf-body > p')?.textContent, buttons: [...p.querySelectorAll('button')].map((b) => b.textContent),
-      inputs: [...p.querySelectorAll('input')].map((i) => i.name + ':' + i.type), focus: p.contains(document.activeElement), field: document.activeElement && document.activeElement.tagName, off: localStorage.getItem('${AIOFF}') } })()`)
-    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Design your kitchen with our AI assistant' && ai.line === '5% off your order when you plan it with Larch, our AI designer.'
-      && ai.buttons.join('|') === 'Chat with Larch|×' && ai.inputs.join('|') === 'message:text' && ai.focus && ai.field !== 'INPUT' && ai.off === null, 'AI offer at 3 s (#6372): the title, the Larch 5% line, a box to type in, the button and the x, no "Don\'t show again today" on the first display, nothing stored as off', `(${JSON.stringify(ai)})`)
+      inputs: [...p.querySelectorAll('input')].map((i) => i.name + ':' + i.type), focus: p.contains(document.activeElement), field: document.activeElement && document.activeElement.tagName, face: !!p.querySelector('.sface-pop svg'), off: localStorage.getItem('${AIOFF}') } })()`)
+    log(!!ai && ai.n === 1 && ai.ai && ai.role === 'dialog' && ai.modal === 'true' && ai.label === 'Plan your kitchen with us' && ai.line === 'Talk with Selene, our AI designer (5% off your order), or leave your details for a person on our team.'
+      && ai.buttons.join('|') === 'Chat with Selene|×' && ai.inputs.join('|') === 'reply_with:radio|reply_with:radio|name:text|email:email|phone:tel|message:text' && ai.face && ai.focus && ai.field !== 'INPUT' && ai.off === null, 'AI offer at 3 s (#6372): the title, the face, the Selene 5% line, the choice, a box to type in, the button and the x, no "Don\'t show again today" on the first display, nothing stored as off', `(${JSON.stringify(ai)})`)
     const AITEXT = ['.lcobf-top h2', '.lcobf-body > p', '.lcobf .lcof-go']
     await ev(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 }); true`)
     const ac0 = await contrast(AITEXT)
@@ -279,7 +279,7 @@ async function main() {
     await ev(`document.querySelector('.lcobf .lcof-go').click(); true`); await sleep(400)
     const went = await ev(`({ pop: !!document.querySelector('.lcobf'), open: document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded'), route: sessionStorage.getItem('lco_route_v1'),
       picking: document.querySelector('.lcochat-panel').classList.contains('picking'), choice: !!document.querySelector('.lcochat-route .lcoroute-b'), mode: document.querySelector('.lcochat-mode')?.textContent, sent: window.__chat.length })`)
-    log(!went.pop && went.open === 'true' && went.route === 'ai' && !went.picking && !went.choice && went.mode === 'AI-powered design' && went.sent === 0, 'AI offer button, nothing typed: the popup goes, the chat opens on the AI path (no choice screen), nothing sent', `(${JSON.stringify(went)})`)
+    log(!went.pop && went.open === 'true' && went.route === 'ai' && !went.picking && !went.choice && went.mode === 'Selene, AI assistant' && went.sent === 0, 'AI offer button, nothing typed: the popup goes, the chat opens on the AI path (no choice screen), nothing sent', `(${JSON.stringify(went)})`)
     await load(PAGE, { now: '2026-12-05T16:00:00Z', rnd: 0 }, true); await sleep(5600)
     log(!(await popOn()) && (await ev(`localStorage.getItem('${AIOFF}')`)) === (await ev(localDay)), 'AI offer used: not again the same day, as a sent Black Friday form (#6372)')
     await load(PAGE, { now: '2026-12-06T15:00:00Z', rnd: 0 }, true); await sleep(3600)
