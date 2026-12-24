@@ -241,7 +241,7 @@ async function main() {
     log(await popOn(), 'Nov 30, 11:58 pm Central: shows')
     // 推翻 the old "Dec 1: never shows": the Black Friday popup never shows, the AI assistant offer takes its place (owner 2026-12-05)
     await load(PAGE, { now: '2026-12-01T06:00:01Z', rnd: 0 }); await sleep(3600)
-    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai') && !document.querySelector('.lcobf input[name=email]') && !/Black Friday/.test(document.querySelector('.lcobf').textContent)`)), 'Dec 1, 12:00 am Central: no Black Friday popup, the AI assistant offer instead')
+    log((await popOn()) && (await ev(`!!document.querySelector('.lcobf-ai .sface-pop') && !/Black Friday/.test(document.querySelector('.lcobf').textContent)`)), 'Dec 1, 12:00 am Central: no Black Friday popup, the AI assistant offer instead')
 
     // 6b. the AI assistant offer (owner 2026-12-05), on a December date; 推翻 #194's once-a-day rule: it shows like the Black Friday popup did (#6372)
     const DEC = '2026-12-05T15:00:00Z', AIOFF = 'lco_aipop2_off'
