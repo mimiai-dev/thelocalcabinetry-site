@@ -72,7 +72,7 @@
 .btn-larch,.util a.btn-line.btn-larch:not(.btn-gold),.nav .actions .btn-larch,.nav-design{background:#c8f53c;color:#14263a;border-color:transparent;font-weight:700}
 .btn-larch:hover,.util a.btn-line.btn-larch:not(.btn-gold):hover,.nav .actions .btn-larch:hover,.nav-design:hover{background:#14263a;color:#c8f53c;border-color:transparent;text-decoration:none}
 .btn-larch::before,.nav-design::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:.4em;vertical-align:-.18em;background:currentColor;-webkit-mask:var(--larch) center/contain no-repeat;mask:var(--larch) center/contain no-repeat}
-:root{--larch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 21V3M12 14 4.5 6.5M12 14l7.5-7.5M12 17l-9-2.5M12 17l9-2.5M12 13 8 3.6M12 13l4-9.4'/%3E%3C/svg%3E")}
+:root{--larch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.500 14.600A9 9 0 1 1 9.400 3.500 7.200 7.200 0 0 0 20.500 14.600Z'/%3E%3Cpath d='M17.500 2.500l1.100 2.900 2.900 1.100-2.900 1.100-1.100 2.900-1.100-2.900-2.900-1.100 2.900-1.100Z'/%3E%3C/svg%3E")}
 @media(max-width:380px){.nav-design{padding:9px 10px;font-size:13px}}
 
 @media(max-width:430px){.nav-design{font-size:12.5px;padding:9px 9px;white-space:nowrap}.nav-design::before{display:none}}
