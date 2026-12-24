@@ -137,6 +137,11 @@
     if (text != null) n.textContent = text
     return n
   }
+  function selene() {
+    var i = el('i', 'sface'), xmas = new Date().getMonth() === 11; i.setAttribute('aria-hidden', 'true')
+    i.innerHTML = '<svg viewBox="68 -26 376 412"><defs><clipPath id="sfc"><circle cx="256" cy="198" r="186"/></clipPath></defs><circle cx="256" cy="198" r="186" fill="#c8f53c"/><g clip-path="url(#sfc)"><path d="M226 320H286V398Q256 416 226 398Z" fill="#e6bfa9"/><path d="M66 516C106 442 168 420 206 404L256 516 306 404C346 420 406 442 446 516Z" fill="#222a3c"/><path d="M232 394L256 408 280 394 306 406 256 516 206 406Z" fill="#fafafe"/><path d="M208 404L168 427 151 516H254ZM304 404L345 427 361 516H258Z" fill="#323b50"/></g><g class="sface-h"><ellipse cx="256" cy="78" rx="50" ry="40" fill="#3b261e"/><path d="M150 208C150 134 196 87 256 87S362 134 362 208C362 246 354 276 338 300H174C158 276 150 246 150 208Z" fill="#3b261e"/><path d="M166 226L200 160 262 136 270 157 338 196 346 232C346 300 306 350 256 350S166 300 166 226Z" fill="#f6dac8"/><path d="M262 136L307 151 338 196 270 157Z" fill="#5f3c2c"/><circle cx="166" cy="296" r="6.500" fill="#f2dd9a"/><circle cx="346" cy="296" r="6.500" fill="#f2dd9a"/><ellipse cx="207" cy="295" rx="15" ry="11" fill="#f3c3b4" opacity=".8"/><ellipse cx="307" cy="295" rx="15" ry="11" fill="#f3c3b4" opacity=".8"/><path d="M249 286q7 12 14 0" fill="none" stroke="#e0b09a" stroke-width="3" stroke-linecap="round"/><path class="brow l" d="M205 227q15-8 34-2" fill="none" stroke="#4a2e24" stroke-width="3.500" stroke-linecap="round"/><path class="brow r" d="M273 225q19-6 34 2" fill="none" stroke="#4a2e24" stroke-width="3.500" stroke-linecap="round"/><g class="lid"><ellipse cx="222" cy="253" rx="18" ry="13" fill="#fff"/><g class="eyes"><circle cx="222" cy="253" r="10.500" fill="#6b4a3c"/><circle cx="222" cy="253" r="5.500" fill="#1d2430"/><circle cx="219" cy="248" r="2.800" fill="#fff"/></g><path d="M203 246q19-13 38 0" fill="none" stroke="#3b261e" stroke-width="4" stroke-linecap="round"/></g><g class="lid"><ellipse cx="290" cy="253" rx="18" ry="13" fill="#fff"/><g class="eyes"><circle cx="290" cy="253" r="10.500" fill="#6b4a3c"/><circle cx="290" cy="253" r="5.500" fill="#1d2430"/><circle cx="287" cy="248" r="2.800" fill="#fff"/></g><path d="M271 246q19-13 38 0" fill="none" stroke="#3b261e" stroke-width="4" stroke-linecap="round"/></g><g fill="none" stroke="#16202b" stroke-width="5"><rect x="192" y="233" width="60" height="40" rx="10"/><rect x="260" y="233" width="60" height="40" rx="10"/><path d="M252 246h8M192 244l-22-8M320 244l22-8" stroke-linecap="round"/></g><path class="smile" d="M234 315h44q-4 13-22 13t-22-13Z" fill="#c23b4e" stroke="#9c2a3c" stroke-width="2" stroke-linejoin="round"/>' + (xmas ? '<g class="xmas"><path d="M192 104C182 58 158 32 128 8M174 54L128 60M152 28L160-14M320 104C330 58 354 32 384 8M338 54L384 60M360 28L352-14" fill="none" stroke="#8a5a34" stroke-width="14" stroke-linecap="round"/><ellipse cx="142" cy="120" rx="35" ry="18" transform="rotate(22 142 120)" fill="#8a5a34"/><ellipse cx="142" cy="120" rx="21" ry="10" transform="rotate(22 142 120)" fill="#e9b79a"/><ellipse cx="370" cy="120" rx="35" ry="18" transform="rotate(-22 370 120)" fill="#8a5a34"/><ellipse cx="370" cy="120" rx="21" ry="10" transform="rotate(-22 370 120)" fill="#e9b79a"/><path d="M166 142Q256 62 346 142" fill="none" stroke="#d0312d" stroke-width="13" stroke-linecap="round"/><circle cx="256" cy="103" r="13" fill="#f3c33c"/></g>' : '') + '</g></svg>'
+    return i
+  }
   function svg(d) {
     var NS = 'http://www.w3.org/2000/svg', v = document.createElementNS(NS, 'svg')
     ;[['width', '18'], ['height', '18'], ['viewBox', '0 0 24 24'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']].forEach(function (kv) { v.setAttribute(kv[0], kv[1]) })
@@ -151,6 +156,12 @@
     'font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 24px rgba(8,20,34,.25)}',
     '.lcochat-btn:hover{background:#14365a}',
     '.lcochat-btn svg{flex:0 0 18px}',
+    '.sface{flex:0 0 44px;width:44px;height:51px;margin:-14px 2px 0 0;display:block}',
+    'button.lcochat-btn .sface svg{display:block!important;width:100%;height:100%;overflow:visible}',
+    'button.lcochat-btn.lcochat-sm .sface{flex-basis:50px;width:50px;height:58px;margin:-8px 0 0}',
+    '.sface-h{transform-origin:256px 390px;animation:sfsway 5s ease-in-out infinite}.sface .lid{transform-box:fill-box;transform-origin:center;animation:sfblink 4.6s infinite}',
+    '@keyframes sfsway{0%,70%,100%{transform:none}76%{transform:rotate(-7deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}@keyframes sfblink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}',
+    '@media (prefers-reduced-motion:reduce){.sface-h,.sface .lid{animation:none}}',
     // never over content: the pill sits above the iPhone home bar, the page ends with room for it, and it turns into a round
     // icon button (same aria-label, same tap) while text or a link is under it. "button." beats the pages' inline placeholder style.
     'button.lcochat-btn{bottom:calc(16px + env(safe-area-inset-bottom))}',
@@ -1656,7 +1667,7 @@
     btn.setAttribute('data-lco-chat', '')
     btn.setAttribute('data-track', 'chat-open')
     btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', label)
-    btn.appendChild(svg('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'))
+    btn.appendChild(selene())
     btn.appendChild(el('span', '', label))
 
     panel = el('div', 'lcochat-panel'); panel.hidden = true
