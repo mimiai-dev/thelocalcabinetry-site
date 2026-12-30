@@ -14,7 +14,8 @@ hero_alt: Modern handleless kitchen with flat slab doors
 hero_w: 1500
 hero_h: 1197
 links: [doors, kitchen, design]
-draft: false
+draft: true
+moved_to: shaker-vs-slab-cabinet-doors-look-cleaning-cost
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

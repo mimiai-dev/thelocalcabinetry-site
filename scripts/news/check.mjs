@@ -62,7 +62,10 @@ for (const f of files) {
   const slug = fm.slug || /^\d{4}-\d{2}-\d{2}-(.+)\.md$/.exec(f)[1]
   for (const p of ['news/' + slug, 'news/rss.xml', 'news/atom.xml', 'sitemap-news.xml', 'news/index.html', 'llms.txt', 'index.html']) {
     const t = path.join(ROOT, p); if (!fs.existsSync(t)) continue
-    if (fs.statSync(t).isDirectory()) { fail(f, 'draft is published as ' + p + '/'); continue }
+    if (fs.statSync(t).isDirectory()) {   // a moved post keeps its address, and only as a page that sends the reader on
+      if (!fm.moved_to || !fs.readFileSync(path.join(t, 'index.html'), 'utf8').includes(`<meta http-equiv="refresh" content="0; url=/news/${fm.moved_to}/">`)) fail(f, 'draft is published as ' + p + '/')
+      continue
+    }
     if (fs.readFileSync(t, 'utf8').includes('/news/' + slug + '/')) fail(f, 'draft appears in ' + p)
   }
 }

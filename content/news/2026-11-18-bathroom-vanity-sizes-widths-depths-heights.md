@@ -14,7 +14,8 @@ hero_alt: Bathroom vanity with sink and cabinet below
 hero_w: 1600
 hero_h: 1089
 links: [vanity, measure, design]
-draft: false
+draft: true
+moved_to: bathroom-vanity-sizes-widths-depths-and-clearances
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

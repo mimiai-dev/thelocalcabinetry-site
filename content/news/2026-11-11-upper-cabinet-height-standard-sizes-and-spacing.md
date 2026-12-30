@@ -14,7 +14,8 @@ hero_alt: White kitchen with wall cabinets above the counter and a wood-toned is
 hero_w: 1600
 hero_h: 1401
 links: [kitchen, measure, design]
-draft: false
+draft: true
+moved_to: upper-cabinet-height-guide-gap-ceiling-and-crown
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

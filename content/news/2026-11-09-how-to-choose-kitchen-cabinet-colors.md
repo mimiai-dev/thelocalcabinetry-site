@@ -14,7 +14,8 @@ hero_alt: Shaker kitchen cabinets in a grey finish with a light counter and floo
 hero_w: 1600
 hero_h: 1401
 links: [kitchen, doors, design]
-draft: false
+draft: true
+moved_to: kitchen-cabinet-colors-how-to-choose-and-test
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

@@ -14,7 +14,8 @@ hero_alt: Kitchen cabinets built to the measurements of the room
 hero_w: 1600
 hero_h: 900
 links: [kitchen, measure, design]
-draft: false
+draft: true
+moved_to: how-to-measure-for-kitchen-cabinets-before-you-order
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

@@ -14,7 +14,8 @@ hero_alt: Shaker style cabinet door
 hero_w: 603
 hero_h: 760
 links: [kitchen, design]
-draft: false
+draft: true
+moved_to: kitchen-cabinet-budget-what-drives-cost-and-how-to-plan
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline
