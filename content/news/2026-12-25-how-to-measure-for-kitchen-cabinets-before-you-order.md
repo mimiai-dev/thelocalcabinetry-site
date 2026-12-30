@@ -2,17 +2,17 @@
 title: How to measure for kitchen cabinets before you order
 description: How to measure for kitchen cabinets: walls, windows, doors, plumbing, outlets and appliances, plus the mistakes that keep cabinets from fitting.
 date: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-30
 author: The Local Cabinetry
 category: guides
 tags: [measuring, kitchen cabinets, kitchen planning, RTA cabinets]
 keyword: how to measure for kitchen cabinets
 intent: how-to
 topic: measure-kitchen-cabinets
-hero: /installs/install-4.jpg
-hero_alt: Photo of a completed cabinet installation
-hero_w: 1500
-hero_h: 1000
+hero: /kitchens/kitchen-modern-oak.jpg
+hero_alt: Oak kitchen cabinets on two walls that meet in a corner, with a window over the sink
+hero_w: 1600
+hero_h: 1401
 links: [kitchen, measure, design]
 draft: false
 facts_verified: true
@@ -52,6 +52,8 @@ For each window, record:
 - Height from the floor to the top of the trim
 - Distance from the top of the trim to the ceiling
 
+![Drawing of a wall with a window and a door, both measured from the same left-hand corner to the trim](/drawings/measure-openings-same-corner.svg){900x850}
+
 For each door or cased opening, record the distance from the corner, the width and height including trim, and which way the door swings. Draw the swing on your sketch.
 
 The sill height matters. A base cabinet is [usually 34½ inches high and 24 inches deep](https://www.bobvila.com/articles/standard-kitchen-cabinet-sizes/), and the countertop goes on top of that. Wall cabinets are usually 12 inches deep and hang about 18 inches above the counter, or about 54 inches off the floor. A low window or a wide piece of trim can get in the way of either one.
@@ -65,6 +67,8 @@ Measure to the center of each item, both across from your corner and up from the
 - Outlets and switches
 - Vent duct or hood opening
 - Floor registers, radiators and access panels
+
+![Drawing of an outlet, a drain and a gas line, measured from the corner to the center and up from the floor](/drawings/measure-pipes-and-outlets.svg){900x775}
 
 Take a straight-on photo of each wall with the tape visible if you can. Then take a close photo under the sink.
 

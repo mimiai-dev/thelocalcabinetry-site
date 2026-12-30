@@ -14,7 +14,8 @@ hero_alt: Kitchen with walnut cabinets
 hero_w: 1000
 hero_h: 1334
 links: [kitchen, design]
-draft: false
+draft: true
+moved_to: kitchen-layout-ideas-pick-a-plan-that-fits-your-room
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

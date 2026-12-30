@@ -14,7 +14,8 @@ hero_alt: Drawing of one wall measured near the floor, halfway up and near the c
 hero_w: 1800
 hero_h: 1200
 links: [kitchen, measure, design]
-draft: false
+draft: true
+moved_to: how-to-measure-for-kitchen-cabinets-before-you-order
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

@@ -14,7 +14,8 @@ hero_alt: Navy shaker kitchen with a white island and pendant lights
 hero_w: 1600
 hero_h: 1347
 links: [kitchen, doors, design]
-draft: false
+draft: true
+moved_to: kitchen-cabinet-colors-how-to-choose-and-test
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

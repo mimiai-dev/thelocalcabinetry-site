@@ -151,6 +151,15 @@ for (const p of posts) {
   put(`news/${p.slug}/index.html`, page({ title: p.fm.title, description: p.fm.description, canonical, ogType: 'article', ogImage: img, jsonld: ld, main, extraHead: `<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}"><meta property="article:section" content="${esc(c.name)}">` }))
 }
 
+// ---------- a post that moved: draft: true and moved_to: <slug of the published post>; its old address sends the reader there
+const moved = all.filter((p) => p.draft && p.fm.moved_to)
+for (const p of moved) {
+  const to = posts.find((x) => x.slug === p.fm.moved_to)
+  if (!to) throw new Error(`${p.file}: moved_to ${p.fm.moved_to} is not a published post`)
+  const url = `/news/${to.slug}/`
+  put(`news/${p.slug}/index.html`, `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(to.fm.title)} | The Local Cabinetry</title><link rel="canonical" href="${SITE}${url}"><meta http-equiv="refresh" content="0; url=${url}">${FEED_LINKS}</head><body><p>This guide is now here: <a href="${url}">${esc(to.fm.title)}</a></p></body></html>`)
+}
+
 // ---------- index, pagination, categories
 function listing({ base, title, intro, list, pageNo, pages, catSlug }) {
   const url = pageNo === 1 ? `${SITE}${base}` : `${SITE}${base}page/${pageNo}/`
@@ -231,7 +240,7 @@ for (const [p, c] of OUT) {
   if (cur !== c) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c) }
 }
 // stale generated post folders (a post that became a draft or was removed must not stay published)
-const published = new Set(posts.map((p) => p.slug))
+const published = new Set([...posts, ...moved].map((p) => p.slug))
 const newsDir = path.join(ROOT, 'news')
 if (fs.existsSync(newsDir)) for (const d of fs.readdirSync(newsDir)) {
   if (['page', 'category', 'rss.xml', 'atom.xml', 'index.html'].includes(d)) continue

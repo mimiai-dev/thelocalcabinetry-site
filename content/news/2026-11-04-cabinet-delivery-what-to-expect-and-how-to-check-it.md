@@ -14,7 +14,8 @@ hero_alt: Kitchen with tall cabinets, a pull-out drawer and a built-in oven, aft
 hero_w: 1100
 hero_h: 1467
 links: [kitchen, design]
-draft: false
+draft: true
+moved_to: cabinet-delivery-what-to-expect-and-how-to-prepare
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

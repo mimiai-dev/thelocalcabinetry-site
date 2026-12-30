@@ -14,7 +14,8 @@ hero_alt: White shaker kitchen cabinets with a clean, simple layout
 hero_w: 1600
 hero_h: 1292
 links: [kitchen, design, measure]
-draft: false
+draft: true
+moved_to: kitchen-design-checklist-what-to-gather-before-we-draw
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline

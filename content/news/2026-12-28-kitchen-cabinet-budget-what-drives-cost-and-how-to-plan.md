@@ -2,17 +2,17 @@
 title: Kitchen cabinet budget: what drives cost and how to plan
 description: Plan a kitchen cabinet budget: how linear feet, cabinet count, doors, drawers, fillers, delivery and installation drive the cost.
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-30
 author: The Local Cabinetry
 category: guides
 tags: [kitchen cabinets, budgeting, kitchen planning, RTA cabinets]
 keyword: kitchen cabinet budget
 intent: informational
 topic: cabinet-budget
-hero: /installs/install-5.jpg
-hero_alt: Cabinet installation photo from The Local Cabinetry
-hero_w: 843
-hero_h: 1500
+hero: /kitchens/kitchen-modern-white.jpg
+hero_alt: White kitchen cabinets up to the ceiling with a dark island and four stools
+hero_w: 1600
+hero_h: 1401
 links: [kitchen, design]
 draft: false
 facts_verified: true

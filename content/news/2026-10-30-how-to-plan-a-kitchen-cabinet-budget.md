@@ -14,7 +14,8 @@ hero_alt: Oak shaker kitchen with full base and wall cabinet runs
 hero_w: 1600
 hero_h: 1401
 links: [kitchen, design]
-draft: false
+draft: true
+moved_to: kitchen-cabinet-budget-what-drives-cost-and-how-to-plan
 facts_verified: true
 reviewed_by: gate
 generated_by: pipeline
