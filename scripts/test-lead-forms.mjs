@@ -332,6 +332,11 @@ async function main() {
     log(!(await popOn()) && !(await ev(`!!document.querySelector('.lcoband')`)), '/contact: no popup, no band')
     await load('/contact', { now: NOV, rnd: 0 }); await sleep(3600)
     log(!(await popOn()), '/contact without the slash: no popup')
+    for (const p of ['/member/', '/member/annual/']) {
+      await load(p, { now: NOV, rnd: 0.99 }); await sleep(900)
+      const f = await ev(`(() => { const a = [...document.querySelectorAll('main form, .lcoband form')]; return { n: a.length, member: a[0]?.hasAttribute('data-member'), pid: a[0]?.querySelector('[name=product_id]')?.value, fields: [...(a[0]?.querySelectorAll('input:not([type=hidden]),textarea') ?? [])].map((i) => i.name + (i.required ? '*' : '')).join() } })()`)
+      log(f.n === 1 && f.member && f.pid === 'Member application' && f.fields === 'name*,company,email*,phone*,message,agree*', `${p}: one form, the membership one`, `(${JSON.stringify(f)})`)
+    }
     await load(PAGE, { now: NOV, rnd: 0 }); await sleep(1200)
     await ev(`document.querySelector('button[data-lco-chat]').click(); true`); await sleep(4400)
     log((await ev(`document.querySelector('button[data-lco-chat]').getAttribute('aria-expanded')`)) === 'true' && !(await popOn()), 'chat panel open: the popup does not show over it')

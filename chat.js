@@ -1411,7 +1411,7 @@
   // site's own promise ("usually within one business day"), never more. product_id = the chosen project (Kitchen, Bathroom vanity, Closet, Other).
   var PROJECTS = ['Kitchen', 'Bathroom vanity', 'Closet', 'Other']
   function bandShow() {
-    if (isContactPage() || document.querySelector('.lcoband')) return
+    if (isContactPage() || document.querySelector('.lcoband, form[data-member]')) return   // a membership page has one form: joining
     var foot = document.querySelector('footer.site-footer')
     if (!foot) { var fs = document.querySelectorAll('body > footer'); foot = fs.length ? fs[fs.length - 1] : null }
     if (!foot || !foot.parentNode) return
