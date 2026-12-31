@@ -60,8 +60,6 @@
   var CAT_KEY = 'lco_welcome_v1'   // set once the welcome card was shown: it never comes back for this browser (was lco_catalog_pop_v1, the catalog-only popup; owner 2026-10-24 T-261024-23)
   var BF_KEY = 'lco_ann_bf26_v1'   // the Black Friday 2026 bar was closed (its own key, so closing it does not hide the membership bar when that returns)
   var FS_KEY = 'lco_ann_fs26_v1'   // the Free shipping bar was closed (its own key: closing it hides neither the Black Friday nor the membership bar)
-  var ANN_KEY = 'lco_ann_v2'      // the top bar was closed (a new announcement = a new key: v2 = the free-month offer, 2026-10-25, so a visitor who closed v1 still sees it)
-  var MEMBER_GAP_DAYS = 15
   var KEY = 'lco_visit_v1'
   var MAX_TEXT = 1200, MAX_PHOTO = 5 * 1024 * 1024, OLD_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic'
   var upAccept = OLD_ACCEPT, upMax = MAX_PHOTO
@@ -353,7 +351,7 @@
     '.lcocat-go{border:0;cursor:pointer;font:inherit;font-weight:600}.lcocat-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
     '.lcocat-alt{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid #b4862f;border-radius:8px;color:#0e2740;font-weight:600;text-decoration:none}.lcocat-alt:hover{background:#f6f1e7}',
     '.lcocat-bar .lcocat-alt{display:none}',
-    // the top announcement bar on every page (T-261024-23): one line, our own link, closable for good (ANN_KEY)
+    // the top announcement bar on every page (T-261024-23): one line, our own link, only during a sale
     '.lcoann{position:relative;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 48px 8px 16px;background:#0e2740;color:#fff;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}',
     '.lcoann a{color:#e9c983;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}',
     '.lcoann-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:none;color:#fff;font-size:22px;line-height:1;cursor:pointer}.lcoann-x:hover{background:rgba(255,255,255,.12)}',
@@ -364,7 +362,6 @@
     '.fsbar a{color:#e9c983;font-weight:400;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.fsbar b{font-weight:600}',
     '.fsbar[hidden]{display:none}',
     'div.bfbar{background:#b3121b;flex-wrap:wrap;row-gap:2px;column-gap:12px}div.bfbar b{font-weight:700}div.bfbar a{color:#fff}div.bfbar a.bfd{font-weight:400;font-size:13px;color:#fff}',
-    '.lcooffer{margin:0 0 14px;padding:12px 14px;border-left:3px solid #e9c983;background:#0e2740;color:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
     '.lcocat-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#0e2740;font-size:26px;line-height:1;cursor:pointer}',
     '.lcocat-go:focus-visible,.lcocat-x:focus-visible{outline:3px solid #0e2740;outline-offset:2px}',
     '@media (max-width:620px){.lcocat-card{flex-direction:column}.lcocat-img{flex:0 0 150px}.lcocat-tx{padding:22px 20px 24px}.lcocat-tx h2{font-size:22px}}',
@@ -1082,24 +1079,7 @@
   }
   // The top announcement bar (owner 2026-10-24, T-261024-23: "both a welcome banner on first visit and a top announcement bar"): on every page until closed (then never again in
   // this browser). Our own words and link only; the recent-sales strip (T-261024-22) joins it only with real orders, after the owner's yes.
-  // 2026-10-25 (owner, T-261025-20): the membership offer. A free first month of the membership (ops lib/membership.ts plan free-month: $0, 1 month, the same 10% as the yearly
-  // plan, goods only, freight never discounted; once per customer who was never a member, nothing charged after it). The link opens the membership form with the claim set
-  // (memberOffer below); the form's product_id carries it to ops, which shows an "Offer:" line on the application.
-  var ANN = { text: 'Get your first month of membership free: early access to our private 10% off sales.', link: 'Claim it', href: '/member/annual/?offer=free-month' }
-  var OFFER_PRODUCT = 'Member application: free first month'
-  // /member/annual/?offer=free-month: the membership form becomes the free-month claim (the hidden product_id, a note above the form, the button's words)
-  function memberOffer() {
-    if (!/^\/member\/annual\/?$/.test(location.pathname)) return
-    var q = ''; try { q = new URLSearchParams(location.search).get('offer') || '' } catch (e) { return }
-    if (q !== 'free-month') return
-    var f = document.querySelector('form.member-form'); if (!f) return
-    var pid = f.querySelector('input[name="product_id"]'); if (!pid) return
-    pid.value = OFFER_PRODUCT
-    var b = f.querySelector('button[type="submit"]'); if (b) b.textContent = 'Claim my free month'
-    var note = el('p', 'lcooffer', 'Your first month of membership is free: 10% off your orders for that month. Nothing is charged. After the month you can join for $240 a year, or stop.')
-    f.parentNode.insertBefore(note, f)
-    setTimeout(function () { try { note.scrollIntoView({ block: 'center' }) } catch (e) { /* ignore */ } }, 300)
-  }
+  // Outside a sale there is no bar (owner 2026-12-31: the free first month is over, the membership is $240 a year). An old ?offer=free-month link opens the plain form.
   // Black Friday 2026 (owner 2026-10-31): "plan your kitchen in advance, get 15-20% off your order". Friday 2026-11-27. The bar takes the top place until 2026-11-27 (the sale is that day only, owner 2026-10-31) (the visitor's
   // calendar day, inclusive); from 2026-12-01 the membership bar comes back. Fixed 10% off (owner 2026-10-31: "make it 10% instead", "fixed"; replaced the 15% / 20% tiers); the bar links the terms on /black-friday/.
   // Last chance (owner 2026-11-28, #181): the bar in red, "ends <day>" from BF.until (the BF2026 promotions row's last day, America/Chicago), and the bar and the popup
@@ -1110,31 +1090,21 @@
   var BF_END = Date.parse(BF.until + 'T23:59:59.999-06:00')
   function bfActive() { return Date.now() <= BF_END }
   function annShow() {
-    var bf = bfActive(), key = bf ? BF_KEY : ANN_KEY
-    // the Black Friday bar shows on every new visit (owner 2026-11-14: "show more frequently"): closing it hides it for this visit only
-    // (sessionStorage); the membership bar shows on one day, then rests MEMBER_GAP_DAYS (owner 2026-12-02: "shouldn't always be displayed … like half a month"); closing it rests it from that day
-    var store = function () { try { return bf ? sessionStorage : localStorage } catch (e) { return null } }()
-    var today = localDay(), seen = null
-    try { if (!store) return; seen = store.getItem(key) } catch (e) { return }
-    if (bf) { if (seen) return }
-    else if (seen) {
-      var was = null; try { was = JSON.parse(seen) } catch (e) { was = null }
-      var day = was && typeof was === "object" && was.day ? was.day : today
-      if (!was || typeof was !== "object") { try { store.setItem(key, JSON.stringify({ day: today, closed: true })) } catch (e) { /* ignore */ } return }
-      var gap = Math.round((Date.parse(today) - Date.parse(day)) / 864e5)
-      if (gap < MEMBER_GAP_DAYS && (day !== today || was.closed)) return
-      if (gap >= MEMBER_GAP_DAYS) { try { store.setItem(key, JSON.stringify({ day: today })) } catch (e) { /* ignore */ } }
-    } else { try { store.setItem(key, JSON.stringify({ day: today })) } catch (e) { /* ignore */ } }
+    if (!bfActive()) return
+    var key = BF_KEY
+    // the Black Friday bar shows on every new visit (owner 2026-11-14: "show more frequently"): closing it hides it for this visit only (sessionStorage)
+    var store = function () { try { return sessionStorage } catch (e) { return null } }()
+    try { if (!store || store.getItem(key)) return } catch (e) { return }
     if (document.querySelector('.lcoann')) return
-    var bar = el('div', 'lcoann' + (bf ? ' bfbar' : '')); bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Announcement')
-    var said = el('span', '', bf ? '' : ANN.text)
-    if (bf) { said.appendChild(el('b', '', BF.lead)); said.appendChild(document.createTextNode(' ' + BF.text)) }
+    var bar = el('div', 'lcoann bfbar'); bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Announcement')
+    var said = el('span', '', '')
+    said.appendChild(el('b', '', BF.lead)); said.appendChild(document.createTextNode(' ' + BF.text))
     bar.appendChild(said)
-    var a = el('a', '', bf ? BF.link : ANN.link); a.href = bf ? BF.href : ANN.href; a.setAttribute('data-track', bf ? 'announce-bf' : 'announce-member')
+    var a = el('a', '', BF.link); a.href = BF.href; a.setAttribute('data-track', 'announce-bf')
     bar.appendChild(a)
-    if (bf) { var dt = el('a', 'bfd', BF.details); dt.href = BF.detailsHref; dt.setAttribute('data-track', 'announce-bf-details'); bar.appendChild(dt) }
+    var dt = el('a', 'bfd', BF.details); dt.href = BF.detailsHref; dt.setAttribute('data-track', 'announce-bf-details'); bar.appendChild(dt)
     var x = el('button', 'lcoann-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the announcement')
-    x.addEventListener('click', function () { bar.hidden = true; try { store.setItem(key, bf ? '1' : JSON.stringify({ day: localDay(), closed: true })) } catch (e) { /* ignore */ } })
+    x.addEventListener('click', function () { bar.hidden = true; try { store.setItem(key, '1') } catch (e) { /* ignore */ } })
     bar.appendChild(x)
     document.body.insertBefore(bar, document.body.firstChild)
   }
@@ -1752,7 +1722,7 @@
     window.addEventListener('hashchange', resumeFromLink)   // the link pasted into a tab that is already on the site
     greet(); applyMode()
     if (state.id) { auto.probe = true; checkOnline(); state.timer = setTimeout(poll, 1200) }
-    if (!(s && s.dataset && s.dataset.only === 'chat')) { annShow(); fsShow(); memberOffer(); catArm(); bandShow(); bfPopArm() }
+    if (!(s && s.dataset && s.dataset.only === 'chat')) { annShow(); fsShow(); catArm(); bandShow(); bfPopArm() }
 
     btn.addEventListener('click', function () { if (state.open) close(); else open() })
     if (window.__lcoQ) { window.__lcoQ = 0; open() }   // a tap that came before this file was ready
